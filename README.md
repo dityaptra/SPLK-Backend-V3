@@ -73,8 +73,8 @@ Dibangun menggunakan Go, Gin Web Framework, PostgreSQL (pgx v5), arsitektur modu
 
 ### 1. Clone Repositori
 ```bash
-git clone https://github.com/splk-undiksha/splk-backend.git
-cd splk-backend
+git clone https://github.com/dityaptra/SPLK-Backend-V3.git
+cd SPLK-Backend-V3
 ```
 
 ### 2. Setup Database PostgreSQL
