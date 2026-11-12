@@ -101,7 +101,7 @@ func ValidateFileContent(filename string, size int64, maxSizeBytes int64, header
 }
 
 // ValidateDokumenJenisForProgram memvalidasi aturan kesesuaian jenis dokumen terhadap jenis program.
-// mou dan proposal hanya untuk magang. proker untuk AM (peserta) atau KKN (kelompok).
+// mou, surat_ijin_ortu, dan proposal hanya untuk magang. proker untuk AM (peserta) atau KKN (kelompok).
 func ValidateDokumenJenisForProgram(jenisProgram string, jenisDokumen string, isKelompok bool) error {
 	if !IsValidJenisDokumen(jenisDokumen) {
 		return httpx.Unprocessable("JENIS_DOKUMEN_TIDAK_VALID", fmt.Sprintf("jenis dokumen '%s' tidak valid", jenisDokumen))
@@ -109,21 +109,21 @@ func ValidateDokumenJenisForProgram(jenisProgram string, jenisDokumen string, is
 
 	if isKelompok {
 		// Dokumen kelompok KKN
-		if jenisDokumen == JenisDokumenMou || jenisDokumen == JenisDokumenProposal {
-			return httpx.Unprocessable("JENIS_DOKUMEN_TIDAK_SESUAI", "dokumen mou dan proposal hanya berlaku untuk program magang peserta individual")
+		if jenisDokumen == JenisDokumenMou || jenisDokumen == JenisDokumenProposal || jenisDokumen == JenisDokumenSuratIjinOrtu {
+			return httpx.Unprocessable("JENIS_DOKUMEN_TIDAK_SESUAI", "dokumen mou, proposal, dan surat ijin orang tua hanya berlaku untuk program magang peserta individual")
 		}
 		return nil
 	}
 
 	// Dokumen peserta individual
 	switch jenisDokumen {
-	case JenisDokumenMou, JenisDokumenProposal:
+	case JenisDokumenMou, JenisDokumenProposal, JenisDokumenSuratIjinOrtu:
 		if jenisProgram != "magang" {
-			return httpx.Unprocessable("JENIS_DOKUMEN_TIDAK_SESUAI", "dokumen mou dan proposal hanya berlaku untuk program magang")
+			return httpx.Unprocessable("JENIS_DOKUMEN_TIDAK_SESUAI", "dokumen mou, proposal, dan surat ijin orang tua hanya berlaku untuk program magang")
 		}
 	case JenisDokumenProker:
 		if jenisProgram == "magang" {
-			return httpx.Unprocessable("JENIS_DOKUMEN_TIDAK_SESUAI", "dokumen proker untuk magang tidak didukung (gunakan proposal)")
+			return httpx.Unprocessable("JENIS_DOKUMEN_TIDAK_SESUAI", "dokumen proker untuk magang tidak didukung (gunakan mou/surat ijin orang tua/proposal)")
 		}
 	case JenisDokumenLaporanAkhir, JenisDokumenLainnya:
 		// Bebas untuk semua jenis program

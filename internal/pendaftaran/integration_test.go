@@ -747,10 +747,10 @@ func TestIntegration_CabangMagang(t *testing.T) {
 		assert.Equal(t, "diajukan", resp.Data.Status)
 		assert.False(t, resp.Data.Kesiapan.Siap)
 		assert.Contains(t, resp.Data.Kesiapan.Kekurangan, "dokumen mou belum diunggah")
-		assert.Contains(t, resp.Data.Kesiapan.Kekurangan, "dokumen proposal belum diunggah")
+		assert.Contains(t, resp.Data.Kesiapan.Kekurangan, "dokumen surat ijin orang tua belum diunggah")
 	})
 
-	t.Run("5. Unggah dokumen mou dan proposal -> pemicu transisi otomatis ke berjalan", func(t *testing.T) {
+	t.Run("5. Unggah dokumen mou dan surat ijin orang tua -> pemicu transisi otomatis ke berjalan", func(t *testing.T) {
 		pdfValid := []byte("%PDF-1.4 dummy pdf content for testing transition")
 
 		// 5a. Unggah MoU
@@ -767,21 +767,21 @@ func TestIntegration_CabangMagang(t *testing.T) {
 		router.ServeHTTP(w, reqMou)
 		require.Equal(t, http.StatusCreated, w.Code)
 
-		// Periksa status: masih diajukan (proposal belum)
+		// Periksa status: masih diajukan (surat ijin ortu belum)
 		var status string
 		err := pool.QueryRow(ctx, "SELECT status FROM peserta_program WHERE id = $1", pendaftaranID).Scan(&status)
 		require.NoError(t, err)
 		assert.Equal(t, "diajukan", status)
 
-		// 5b. Unggah Proposal -> harus memicu transisi ke berjalan!
+		// 5b. Unggah Surat Ijin Orang Tua -> harus memicu transisi ke berjalan!
 		reqProp := makeMultipartRequest(
 			fmt.Sprintf("/pendaftaran/%d/dokumen", pendaftaranID),
 			http.MethodPost,
 			tokenMhs,
 			"file",
-			"proposal.pdf",
+			"surat_ijin_ortu.pdf",
 			pdfValid,
-			map[string]string{"jenis_dokumen": "proposal"},
+			map[string]string{"jenis_dokumen": "surat_ijin_ortu"},
 		)
 		w = httptest.NewRecorder()
 		router.ServeHTTP(w, reqProp)

@@ -32,7 +32,7 @@ func main() {
 	}
 	password := cfg.SeedAdminPassword
 	if password == "" {
-		password = "Admin12345678"
+		password = "AdminPass123!"
 	}
 
 	ctx := context.Background()

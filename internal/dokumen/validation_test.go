@@ -168,6 +168,7 @@ func TestValidateDokumenJenisForProgram(t *testing.T) {
 		// Program Magang (Peserta)
 		{"sukses: mou untuk magang", "magang", JenisDokumenMou, false, ""},
 		{"sukses: proposal untuk magang", "magang", JenisDokumenProposal, false, ""},
+		{"sukses: surat_ijin_ortu untuk magang", "magang", JenisDokumenSuratIjinOrtu, false, ""},
 		{"sukses: laporan_akhir untuk magang", "magang", JenisDokumenLaporanAkhir, false, ""},
 		{"sukses: lainnya untuk magang", "magang", JenisDokumenLainnya, false, ""},
 		{"gagal: proker untuk peserta magang", "magang", JenisDokumenProker, false, "JENIS_DOKUMEN_TIDAK_SESUAI"},
@@ -176,16 +177,19 @@ func TestValidateDokumenJenisForProgram(t *testing.T) {
 		{"sukses: proker untuk AM", "asistensi_mengajar", JenisDokumenProker, false, ""},
 		{"gagal: mou untuk AM", "asistensi_mengajar", JenisDokumenMou, false, "JENIS_DOKUMEN_TIDAK_SESUAI"},
 		{"gagal: proposal untuk AM", "asistensi_mengajar", JenisDokumenProposal, false, "JENIS_DOKUMEN_TIDAK_SESUAI"},
+		{"gagal: surat_ijin_ortu untuk AM", "asistensi_mengajar", JenisDokumenSuratIjinOrtu, false, "JENIS_DOKUMEN_TIDAK_SESUAI"},
 
 		// Program KKN (Peserta Individual)
 		{"gagal: mou untuk peserta KKN", "kkn", JenisDokumenMou, false, "JENIS_DOKUMEN_TIDAK_SESUAI"},
 		{"gagal: proposal untuk peserta KKN", "kkn", JenisDokumenProposal, false, "JENIS_DOKUMEN_TIDAK_SESUAI"},
+		{"gagal: surat_ijin_ortu untuk peserta KKN", "kkn", JenisDokumenSuratIjinOrtu, false, "JENIS_DOKUMEN_TIDAK_SESUAI"},
 
 		// Kelompok KKN
 		{"sukses: proker untuk kelompok KKN", "kkn", JenisDokumenProker, true, ""},
 		{"sukses: laporan_akhir untuk kelompok KKN", "kkn", JenisDokumenLaporanAkhir, true, ""},
 		{"gagal: mou untuk kelompok KKN", "kkn", JenisDokumenMou, true, "JENIS_DOKUMEN_TIDAK_SESUAI"},
 		{"gagal: proposal untuk kelompok KKN", "kkn", JenisDokumenProposal, true, "JENIS_DOKUMEN_TIDAK_SESUAI"},
+		{"gagal: surat_ijin_ortu untuk kelompok KKN", "kkn", JenisDokumenSuratIjinOrtu, true, "JENIS_DOKUMEN_TIDAK_SESUAI"},
 
 		// Jenis tidak dikenal
 		{"gagal: jenis dokumen aneh", "magang", "ijazah_palsu", false, "JENIS_DOKUMEN_TIDAK_VALID"},

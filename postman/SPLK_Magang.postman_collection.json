@@ -632,7 +632,7 @@
 					}
 				},
 				{
-					"name": "2.5 Mahasiswa Unggah Dokumen Proposal",
+					"name": "2.5 Mahasiswa Unggah Dokumen Surat Ijin Orang Tua",
 					"event": [
 						{
 							"listen": "test",
@@ -659,12 +659,12 @@
 							"formdata": [
 								{
 									"key": "jenis_dokumen",
-									"value": "proposal",
+									"value": "surat_ijin_ortu",
 									"type": "text"
 								},
 								{
 									"key": "file",
-									"description": "Pilih file proposal magang (PDF/DOCX)",
+									"description": "Pilih file surat ijin orang tua (PDF/DOCX/JPG)",
 									"type": "file",
 									"src": []
 								}

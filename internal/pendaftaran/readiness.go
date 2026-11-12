@@ -58,8 +58,8 @@ func CheckReadiness(input ReadinessInput) ReadinessResult {
 		if !hasDoc("mou") {
 			kekurangan = append(kekurangan, "dokumen mou belum diunggah")
 		}
-		if !hasDoc("proposal") {
-			kekurangan = append(kekurangan, "dokumen proposal belum diunggah")
+		if !hasDoc("surat_ijin_ortu") {
+			kekurangan = append(kekurangan, "dokumen surat ijin orang tua belum diunggah")
 		}
 
 	case "asistensi_mengajar":

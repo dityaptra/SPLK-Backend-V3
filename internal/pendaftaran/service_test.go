@@ -317,12 +317,12 @@ func TestCheckReadiness(t *testing.T) {
 				IDTempatProgram:      ptrInt(1),
 				IDPembimbingLapangan: ptrInt(2),
 				IDDosenPembimbing:    ptrInt(3),
-				DokumenTypes:         []string{"mou", "proposal"},
+				DokumenTypes:         []string{"mou", "surat_ijin_ortu"},
 			},
 			expectSiap: true,
 		},
 		{
-			name: "magang tanpa dokumen proposal -> siap=false",
+			name: "magang tanpa dokumen surat ijin orang tua -> siap=false",
 			input: pendaftaran.ReadinessInput{
 				JenisProgram:         "magang",
 				PeriodeStatus:        "aktif",
@@ -332,7 +332,7 @@ func TestCheckReadiness(t *testing.T) {
 				DokumenTypes:         []string{"mou"},
 			},
 			expectSiap: false,
-			checkText:  "dokumen proposal belum diunggah",
+			checkText:  "dokumen surat ijin orang tua belum diunggah",
 		},
 		{
 			name: "magang belum ada dosen pembimbing -> siap=false",
@@ -341,7 +341,7 @@ func TestCheckReadiness(t *testing.T) {
 				PeriodeStatus:        "aktif",
 				IDTempatProgram:      ptrInt(1),
 				IDPembimbingLapangan: ptrInt(2),
-				DokumenTypes:         []string{"mou", "proposal"},
+				DokumenTypes:         []string{"mou", "surat_ijin_ortu"},
 			},
 			expectSiap: false,
 			checkText:  "dosen pembimbing belum ditetapkan",

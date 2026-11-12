@@ -7,17 +7,18 @@ import (
 
 // Jenis dokumen yang sah
 const (
-	JenisDokumenMou          = "mou"
-	JenisDokumenProposal     = "proposal"
-	JenisDokumenProker       = "proker"
-	JenisDokumenLaporanAkhir = "laporan_akhir"
-	JenisDokumenLainnya      = "lainnya"
+	JenisDokumenMou           = "mou"
+	JenisDokumenProposal      = "proposal"
+	JenisDokumenSuratIjinOrtu = "surat_ijin_ortu"
+	JenisDokumenProker        = "proker"
+	JenisDokumenLaporanAkhir  = "laporan_akhir"
+	JenisDokumenLainnya       = "lainnya"
 )
 
 // IsValidJenisDokumen memeriksa apakah jenis dokumen termasuk dalam daftar yang diizinkan.
 func IsValidJenisDokumen(j string) bool {
 	switch j {
-	case JenisDokumenMou, JenisDokumenProposal, JenisDokumenProker, JenisDokumenLaporanAkhir, JenisDokumenLainnya:
+	case JenisDokumenMou, JenisDokumenProposal, JenisDokumenSuratIjinOrtu, JenisDokumenProker, JenisDokumenLaporanAkhir, JenisDokumenLainnya:
 		return true
 	default:
 		return false
