@@ -19,6 +19,7 @@ type Repository interface {
 	Update(ctx context.Context, db database.DBTX, t *TempatProgram) error
 	SetAktif(ctx context.Context, db database.DBTX, id int, isAktif bool) error
 	ListPembimbingByTempatID(ctx context.Context, db database.DBTX, tempatID int) ([]PembimbingLapangan, error)
+	CreatePembimbing(ctx context.Context, db database.DBTX, pl *PembimbingLapangan) error
 }
 
 // PostgresRepository mengimplementasikan Repository dengan PostgreSQL.
@@ -178,4 +179,18 @@ func (r *PostgresRepository) ListPembimbingByTempatID(ctx context.Context, db da
 	}
 
 	return items, nil
+}
+
+// CreatePembimbing menyimpan pembimbing lapangan baru ke database.
+func (r *PostgresRepository) CreatePembimbing(ctx context.Context, db database.DBTX, pl *PembimbingLapangan) error {
+	query := `
+		INSERT INTO pembimbing_lapangan (jenis, id_tempat_program, id_user, nama, jabatan, kontak)
+		VALUES ($1, $2, $3, $4, $5, $6)
+		RETURNING id
+	`
+	err := db.QueryRow(ctx, query, pl.Jenis, pl.TempatProgramID, pl.UserID, pl.Nama, pl.Jabatan, pl.Kontak).Scan(&pl.ID)
+	if err != nil {
+		return fmt.Errorf("insert pembimbing_lapangan: %w", err)
+	}
+	return nil
 }

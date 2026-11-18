@@ -15,10 +15,12 @@ func RegisterRoutes(adminGroup *gin.RouterGroup, authGroup *gin.RouterGroup, h *
 		adminGroup.DELETE("/tempat-program/:id", h.Delete)
 	}
 
-	// Endpoint baca terbuka untuk semua user terautentikasi
+	// Endpoint untuk semua user terautentikasi (termasuk mahasiswa untuk magang mandiri)
 	if authGroup != nil {
+		authGroup.POST("/tempat-program", h.Create)
 		authGroup.GET("/tempat-program", h.List)
 		authGroup.GET("/tempat-program/:id", h.GetByID)
 		authGroup.GET("/tempat-program/:id/pembimbing-lapangan", h.ListPembimbing)
+		authGroup.POST("/tempat-program/:id/pembimbing-lapangan", h.CreatePembimbing)
 	}
 }

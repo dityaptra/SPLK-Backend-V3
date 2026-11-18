@@ -65,13 +65,14 @@ func ValidatePembimbingMatch(jenisPembimbing, jenisProgram string) error {
 
 // TempatProgram mewakili baris dalam tabel tempat_program.
 type TempatProgram struct {
-	ID           int     `json:"id"`
-	JenisProgram string  `json:"jenis_program"`
-	Nama         string  `json:"nama"`
-	Alamat       string  `json:"alamat"`
-	Kota         *string `json:"kota,omitempty"`
-	Kontak       *string `json:"kontak,omitempty"`
-	IsAktif      bool    `json:"is_aktif"`
+	ID           int                 `json:"id"`
+	JenisProgram string              `json:"jenis_program"`
+	Nama         string              `json:"nama"`
+	Alamat       string              `json:"alamat"`
+	Kota         *string             `json:"kota,omitempty"`
+	Kontak       *string             `json:"kontak,omitempty"`
+	IsAktif      bool                `json:"is_aktif"`
+	Mentor       *PembimbingLapangan `json:"mentor,omitempty"`
 }
 
 // PembimbingLapangan mewakili baris dalam tabel pembimbing_lapangan.

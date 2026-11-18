@@ -5,6 +5,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"splk-backend/internal/middleware"
 	"splk-backend/internal/platform/httpx"
 )
 
@@ -37,7 +38,13 @@ func (h *Handler) Create(c *gin.Context) {
 		return
 	}
 
-	res, err := h.svc.Create(c.Request.Context(), req)
+	actor, ok := middleware.ActorFrom(c)
+	if !ok {
+		httpx.WriteError(c, httpx.Unauthorized("UNAUTHORIZED", "autentikasi diperlukan"))
+		return
+	}
+
+	res, err := h.svc.Create(c.Request.Context(), actor, req)
 	if err != nil {
 		httpx.WriteError(c, err)
 		return
@@ -183,4 +190,46 @@ func (h *Handler) ListPembimbing(c *gin.Context) {
 	}
 
 	httpx.OK(c, items)
+}
+
+// CreatePembimbing godoc
+// @Summary Tambah pembimbing lapangan / mentor ke tempat pelaksanaan program
+// @Tags Tempat Program
+// @Security BearerAuth
+// @Accept json
+// @Produce json
+// @Param id path int true "ID Tempat Program"
+// @Param request body CreatePembimbingRequest true "Data pembimbing lapangan"
+// @Success 201 {object} PembimbingLapangan
+// @Failure 400 {object} httpx.AppError
+// @Failure 401 {object} httpx.AppError
+// @Failure 403 {object} httpx.AppError
+// @Failure 404 {object} httpx.AppError
+// @Router /tempat-program/{id}/pembimbing-lapangan [post]
+func (h *Handler) CreatePembimbing(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil || id <= 0 {
+		httpx.WriteError(c, httpx.BadRequest("ID_TIDAK_VALID", "parameter id harus berupa angka positif"))
+		return
+	}
+
+	actor, ok := middleware.ActorFrom(c)
+	if !ok {
+		httpx.WriteError(c, httpx.Unauthorized("UNAUTHORIZED", "autentikasi diperlukan"))
+		return
+	}
+
+	var req CreatePembimbingRequest
+	if err := httpx.BindJSON(c, &req); err != nil {
+		httpx.WriteError(c, err)
+		return
+	}
+
+	res, err := h.svc.CreatePembimbing(c.Request.Context(), actor, id, req)
+	if err != nil {
+		httpx.WriteError(c, err)
+		return
+	}
+
+	httpx.Created(c, res)
 }

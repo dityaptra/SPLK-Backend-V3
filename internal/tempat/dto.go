@@ -7,6 +7,18 @@ type CreateTempatRequest struct {
 	Alamat       string  `json:"alamat" binding:"required"`
 	Kota         *string `json:"kota,omitempty" binding:"omitempty,max=100"`
 	Kontak       *string `json:"kontak,omitempty" binding:"omitempty,max=50"`
+
+	// Opsional: jika mahasiswa atau admin langsung mendaftarkan mentor magang bersamaan
+	NamaMentor    *string `json:"nama_mentor,omitempty" binding:"omitempty,max=100"`
+	JabatanMentor *string `json:"jabatan_mentor,omitempty" binding:"omitempty,max=100"`
+	KontakMentor  *string `json:"kontak_mentor,omitempty" binding:"omitempty,max=50"`
+}
+
+// CreatePembimbingRequest adalah DTO request untuk menambahkan pembimbing lapangan ke tempat program.
+type CreatePembimbingRequest struct {
+	Nama    string  `json:"nama" binding:"required,max=100"`
+	Jabatan *string `json:"jabatan,omitempty" binding:"omitempty,max=100"`
+	Kontak  *string `json:"kontak,omitempty" binding:"omitempty,max=50"`
 }
 
 // UpdateTempatRequest adalah DTO request untuk memperbarui tempat program.
