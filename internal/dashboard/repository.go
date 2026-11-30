@@ -20,6 +20,7 @@ type Repository interface {
 	GetRingkasanNilai(ctx context.Context, db database.DBTX) (RingkasanNilai, error)
 	GetPeriodeAktif(ctx context.Context, db database.DBTX) ([]PeriodeRingkas, error)
 	GetUserContextStats(ctx context.Context, db database.DBTX, actor middleware.Actor) (UserContextStats, error)
+	GetDashboardMagang(ctx context.Context, db database.DBTX) (DashboardAdminMagangResponse, error)
 }
 
 type pgRepository struct{}
@@ -312,4 +313,73 @@ func (r *pgRepository) GetUserContextStats(ctx context.Context, db database.DBTX
 
 	stats.PrimaryRole = "user"
 	return stats, nil
+}
+
+func (r *pgRepository) GetDashboardMagang(ctx context.Context, db database.DBTX) (DashboardAdminMagangResponse, error) {
+	const query = `
+		SELECT
+			COALESCE((SELECT COUNT(*) FROM peserta_program WHERE jenis_program = 'magang'), 0) AS total_mahasiswa,
+			COALESCE((SELECT COUNT(*) FROM tempat_program WHERE jenis_program = 'magang'), 0) AS tempat_magang,
+			COALESCE((SELECT COUNT(*) FROM tempat_program WHERE jenis_program = 'magang' AND is_aktif = true), 0) AS tempat_aktif,
+			COALESCE((
+				SELECT COUNT(pl.id)
+				FROM pembimbing_lapangan pl
+				JOIN tempat_program tp ON pl.id_tempat_program = tp.id
+				WHERE tp.jenis_program = 'magang'
+			), 0) AS total_mentor,
+			COALESCE((SELECT COUNT(*) FROM peserta_program WHERE jenis_program = 'magang' AND status = 'selesai'), 0) AS penilaian_selesai,
+			COALESCE((SELECT COUNT(*) FROM peserta_program WHERE jenis_program = 'magang' AND status NOT IN ('selesai', 'ditolak')), 0) AS penilaian_belum_selesai,
+			COALESCE((SELECT COUNT(*) FROM peserta_program WHERE jenis_program = 'magang' AND id_tempat_program IS NULL AND status != 'ditolak'), 0) AS belum_punya_tempat,
+			COALESCE((SELECT COUNT(*) FROM peserta_program WHERE jenis_program = 'magang' AND id_pembimbing_lapangan IS NULL AND status != 'ditolak'), 0) AS belum_punya_mentor,
+			COALESCE((SELECT COUNT(*) FROM peserta_program WHERE jenis_program = 'magang' AND status = 'berjalan'), 0) AS sedang_melaksanakan_magang
+	`
+	var res DashboardAdminMagangResponse
+	err := db.QueryRow(ctx, query).Scan(
+		&res.TotalMahasiswa,
+		&res.TempatMagang,
+		&res.TempatAktif,
+		&res.TotalMentor,
+		&res.PenilaianSelesai,
+		&res.PenilaianBelumSelesai,
+		&res.BelumPunyaTempatMagang,
+		&res.BelumPunyaMentor,
+		&res.SedangMelaksanakanMagang,
+	)
+	if err != nil {
+		return res, fmt.Errorf("query dashboard magang: %w", err)
+	}
+
+	if res.TotalMahasiswa > 0 {
+		res.ProgresPenilaian = (res.PenilaianSelesai * 100) / res.TotalMahasiswa
+	} else {
+		res.ProgresPenilaian = 0
+	}
+	res.ProgresPenilaianPersen = fmt.Sprintf("%d%%", res.ProgresPenilaian)
+
+	// Ambil 5 aktivitas terbaru dari log_aktivitas
+	const logQuery = `
+		SELECT id, nama_user, action, created_at
+		FROM log_aktivitas
+		ORDER BY created_at DESC, id DESC
+		LIMIT 5
+	`
+	rows, err := db.Query(ctx, logQuery)
+	if err == nil {
+		defer rows.Close()
+		var list []AktivitasRingkas
+		for rows.Next() {
+			var a AktivitasRingkas
+			if err := rows.Scan(&a.ID, &a.Pengguna, &a.Aktivitas, &a.Waktu); err == nil {
+				a.Judul = a.Aktivitas
+				a.Deskripsi = fmt.Sprintf("Aktivitas %s oleh %s", a.Aktivitas, a.Pengguna)
+				list = append(list, a)
+			}
+		}
+		res.AktivitasTerbaru = list
+	}
+	if res.AktivitasTerbaru == nil {
+		res.AktivitasTerbaru = []AktivitasRingkas{}
+	}
+
+	return res, nil
 }

@@ -12,6 +12,7 @@ import (
 // Service mendefinisikan logika bisnis untuk penyediaan statistik dashboard.
 type Service interface {
 	GetDashboardStats(ctx context.Context, actor middleware.Actor) (*DashboardStatsResponse, error)
+	GetDashboardMagang(ctx context.Context, actor middleware.Actor) (*DashboardAdminMagangResponse, error)
 }
 
 type service struct {
@@ -64,6 +65,11 @@ func (s *service) GetDashboardStats(ctx context.Context, actor middleware.Actor)
 		return nil, fmt.Errorf("ambil periode aktif: %w", err)
 	}
 
+	dashboardMagang, err := s.repo.GetDashboardMagang(ctx, s.pool)
+	if err != nil {
+		return nil, fmt.Errorf("ambil dashboard magang: %w", err)
+	}
+
 	userContext, err := s.repo.GetUserContextStats(ctx, s.pool, actor)
 	if err != nil {
 		return nil, fmt.Errorf("ambil konteks user: %w", err)
@@ -77,6 +83,16 @@ func (s *service) GetDashboardStats(ctx context.Context, actor middleware.Actor)
 		RingkasanKegiatan: kegiatan,
 		RingkasanNilai:    nilai,
 		PeriodeAktif:      periodeAktif,
+		DashboardMagang:   dashboardMagang,
 		UserContext:       userContext,
 	}, nil
+}
+
+// GetDashboardMagang mengumpulkan data statistik khusus untuk halaman Dashboard Admin/Operator Magang.
+func (s *service) GetDashboardMagang(ctx context.Context, actor middleware.Actor) (*DashboardAdminMagangResponse, error) {
+	magang, err := s.repo.GetDashboardMagang(ctx, s.pool)
+	if err != nil {
+		return nil, fmt.Errorf("ambil dashboard magang: %w", err)
+	}
+	return &magang, nil
 }

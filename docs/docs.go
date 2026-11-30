@@ -3812,6 +3812,55 @@ const docTemplate = `{
                 }
             }
         },
+        "/dashboard/magang": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mengembalikan 8 metrik card utama dashboard magang (Total Mahasiswa, Tempat Magang, Total Mentor, Penilaian Selesai, Belum punya tempat magang, Belum punya mentor, Sedang melaksanakan magang, Progres penilaian) dan daftar aktivitas terbaru.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Dashboard"
+                ],
+                "summary": "Ambil statistik khusus Dashboard Admin/Operator Magang",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dashboard.DashboardAdminMagangResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    }
+                }
+            }
+        },
         "/dashboard/stats": {
             "get": {
                 "security": [
@@ -3819,7 +3868,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Mengembalikan ringkasan statistik sistem beserta metrik personal sesuai aktor yang sedang login.",
+                "description": "Mengembalikan ringkasan statistik sistem beserta metrik personal sesuai aktor yang sedang login. Jika menyertakan query parameter ?program=magang, akan mengembalikan format khusus card dashboard admin magang.",
                 "produces": [
                     "application/json"
                 ],
@@ -3827,6 +3876,14 @@ const docTemplate = `{
                     "Dashboard"
                 ],
                 "summary": "Ambil data statistik agregat dashboard",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Filter jenis program (misal: magang)",
+                        "name": "program",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -6793,9 +6850,79 @@ const docTemplate = `{
                 }
             }
         },
+        "dashboard.AktivitasRingkas": {
+            "type": "object",
+            "properties": {
+                "aktivitas": {
+                    "type": "string"
+                },
+                "deskripsi": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "judul": {
+                    "type": "string"
+                },
+                "pengguna": {
+                    "type": "string"
+                },
+                "waktu": {
+                    "type": "string"
+                }
+            }
+        },
+        "dashboard.DashboardAdminMagangResponse": {
+            "type": "object",
+            "properties": {
+                "aktivitas_terbaru": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dashboard.AktivitasRingkas"
+                    }
+                },
+                "belum_punya_mentor": {
+                    "type": "integer"
+                },
+                "belum_punya_tempat_magang": {
+                    "type": "integer"
+                },
+                "penilaian_belum_selesai": {
+                    "type": "integer"
+                },
+                "penilaian_selesai": {
+                    "type": "integer"
+                },
+                "progres_penilaian": {
+                    "type": "integer"
+                },
+                "progres_penilaian_persen": {
+                    "type": "string"
+                },
+                "sedang_melaksanakan_magang": {
+                    "type": "integer"
+                },
+                "tempat_aktif": {
+                    "type": "integer"
+                },
+                "tempat_magang": {
+                    "type": "integer"
+                },
+                "total_mahasiswa": {
+                    "type": "integer"
+                },
+                "total_mentor": {
+                    "type": "integer"
+                }
+            }
+        },
         "dashboard.DashboardStatsResponse": {
             "type": "object",
             "properties": {
+                "dashboard_magang": {
+                    "$ref": "#/definitions/dashboard.DashboardAdminMagangResponse"
+                },
                 "periode_aktif": {
                     "type": "array",
                     "items": {

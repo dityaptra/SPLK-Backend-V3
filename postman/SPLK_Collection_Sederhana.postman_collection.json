@@ -150,6 +150,58 @@
       "response": []
     },
     {
+      "name": "03b. Statistik Dashboard Admin Magang (/dashboard/magang)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var res = pm.response.json();",
+              "pm.test(\"Format response dashboard magang valid\", function () {",
+              "    pm.expect(res.data).to.have.property(\"total_mahasiswa\");",
+              "    pm.expect(res.data).to.have.property(\"tempat_magang\");",
+              "    pm.expect(res.data).to.have.property(\"tempat_aktif\");",
+              "    pm.expect(res.data).to.have.property(\"total_mentor\");",
+              "    pm.expect(res.data).to.have.property(\"penilaian_selesai\");",
+              "    pm.expect(res.data).to.have.property(\"penilaian_belum_selesai\");",
+              "    pm.expect(res.data).to.have.property(\"belum_punya_tempat_magang\");",
+              "    pm.expect(res.data).to.have.property(\"belum_punya_mentor\");",
+              "    pm.expect(res.data).to.have.property(\"sedang_melaksanakan_magang\");",
+              "    pm.expect(res.data).to.have.property(\"progres_penilaian\");",
+              "    pm.expect(res.data).to.have.property(\"aktivitas_terbaru\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/dashboard/magang",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "dashboard",
+            "magang"
+          ]
+        },
+        "description": "Mengambil 8 metrik statistik card Dashboard Admin Magang (Total Mahasiswa, Tempat Magang, Total Mentor, Penilaian Selesai, Belum punya tempat, Belum punya mentor, Sedang magang, Progres penilaian) dan 5 daftar aktivitas terbaru."
+      },
+      "response": []
+    },
+    {
       "name": "04. Refresh Access Token",
       "event": [
         {

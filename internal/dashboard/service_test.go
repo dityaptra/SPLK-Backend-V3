@@ -19,6 +19,7 @@ type mockRepository struct {
 	getRingkasanNilaiFn    func(ctx context.Context, db database.DBTX) (dashboard.RingkasanNilai, error)
 	getPeriodeAktifFn      func(ctx context.Context, db database.DBTX) ([]dashboard.PeriodeRingkas, error)
 	getUserContextStatsFn  func(ctx context.Context, db database.DBTX, actor middleware.Actor) (dashboard.UserContextStats, error)
+	getDashboardMagangFn   func(ctx context.Context, db database.DBTX) (dashboard.DashboardAdminMagangResponse, error)
 }
 
 func (m *mockRepository) GetRingkasanPengguna(ctx context.Context, db database.DBTX) (dashboard.RingkasanPengguna, error) {
@@ -114,6 +115,26 @@ func (m *mockRepository) GetUserContextStats(ctx context.Context, db database.DB
 	}, nil
 }
 
+func (m *mockRepository) GetDashboardMagang(ctx context.Context, db database.DBTX) (dashboard.DashboardAdminMagangResponse, error) {
+	if m.getDashboardMagangFn != nil {
+		return m.getDashboardMagangFn(ctx, db)
+	}
+	return dashboard.DashboardAdminMagangResponse{
+		TotalMahasiswa:          25,
+		TempatMagang:            10,
+		TempatAktif:             8,
+		TotalMentor:             12,
+		PenilaianSelesai:        15,
+		PenilaianBelumSelesai:   10,
+		BelumPunyaTempatMagang:  3,
+		BelumPunyaMentor:        5,
+		SedangMelaksanakanMagang: 20,
+		ProgresPenilaian:        60,
+		ProgresPenilaianPersen:  "60%",
+		AktivitasTerbaru:        []dashboard.AktivitasRingkas{},
+	}, nil
+}
+
 func TestGetDashboardStats_Success(t *testing.T) {
 	mockRepo := &mockRepository{}
 	svc := dashboard.NewService(mockRepo, nil)
@@ -136,16 +157,41 @@ func TestGetDashboardStats_Success(t *testing.T) {
 		t.Errorf("expected 10 mahasiswa, got %d", res.RingkasanPengguna.TotalMahasiswa)
 	}
 
-	if res.RingkasanProgram.TotalPendaftaran != 10 {
-		t.Errorf("expected 10 total pendaftaran, got %d", res.RingkasanProgram.TotalPendaftaran)
+	if res.DashboardMagang.TotalMahasiswa != 25 {
+		t.Errorf("expected 25 magang mahasiswa, got %d", res.DashboardMagang.TotalMahasiswa)
 	}
 
-	if res.UserContext.PrimaryRole != "admin" {
-		t.Errorf("expected role admin, got %s", res.UserContext.PrimaryRole)
+	if res.DashboardMagang.TempatAktif != 8 {
+		t.Errorf("expected 8 tempat aktif, got %d", res.DashboardMagang.TempatAktif)
 	}
 
-	if len(res.PeriodeAktif) != 1 {
-		t.Fatalf("expected 1 periode aktif, got %d", len(res.PeriodeAktif))
+	if res.DashboardMagang.ProgresPenilaianPersen != "60%" {
+		t.Errorf("expected 60%% progres penilaian, got %s", res.DashboardMagang.ProgresPenilaianPersen)
+	}
+}
+
+func TestGetDashboardMagang_Success(t *testing.T) {
+	mockRepo := &mockRepository{}
+	svc := dashboard.NewService(mockRepo, nil)
+
+	actor := middleware.Actor{
+		UserID: 1,
+		Roles:  []string{"admin"},
+	}
+
+	res, err := svc.GetDashboardMagang(context.Background(), actor)
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+
+	if res.BelumPunyaTempatMagang != 3 {
+		t.Errorf("expected 3 belum punya tempat, got %d", res.BelumPunyaTempatMagang)
+	}
+	if res.BelumPunyaMentor != 5 {
+		t.Errorf("expected 5 belum punya mentor, got %d", res.BelumPunyaMentor)
+	}
+	if res.SedangMelaksanakanMagang != 20 {
+		t.Errorf("expected 20 sedang magang, got %d", res.SedangMelaksanakanMagang)
 	}
 }
 

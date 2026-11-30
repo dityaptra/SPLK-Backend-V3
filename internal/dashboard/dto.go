@@ -1,16 +1,45 @@
 // Package dashboard menyediakan data agregat statistik sistem untuk halaman dashboard pengguna.
 package dashboard
 
+import "time"
+
 // DashboardStatsResponse adalah DTO response ringkasan statistik agregat dashboard.
 type DashboardStatsResponse struct {
-	RingkasanPengguna RingkasanPengguna `json:"ringkasan_pengguna"`
-	RingkasanProgram  RingkasanProgram  `json:"ringkasan_program"`
-	RingkasanStatus   RingkasanStatus   `json:"ringkasan_status"`
-	RingkasanTempat   RingkasanTempat   `json:"ringkasan_tempat"`
-	RingkasanKegiatan RingkasanKegiatan `json:"ringkasan_kegiatan"`
-	RingkasanNilai    RingkasanNilai    `json:"ringkasan_nilai"`
-	PeriodeAktif      []PeriodeRingkas  `json:"periode_aktif"`
-	UserContext       UserContextStats  `json:"user_context"`
+	RingkasanPengguna RingkasanPengguna            `json:"ringkasan_pengguna"`
+	RingkasanProgram  RingkasanProgram             `json:"ringkasan_program"`
+	RingkasanStatus   RingkasanStatus              `json:"ringkasan_status"`
+	RingkasanTempat   RingkasanTempat              `json:"ringkasan_tempat"`
+	RingkasanKegiatan RingkasanKegiatan            `json:"ringkasan_kegiatan"`
+	RingkasanNilai    RingkasanNilai               `json:"ringkasan_nilai"`
+	PeriodeAktif      []PeriodeRingkas             `json:"periode_aktif"`
+	DashboardMagang   DashboardAdminMagangResponse `json:"dashboard_magang"`
+	UserContext       UserContextStats             `json:"user_context"`
+}
+
+// DashboardAdminMagangResponse mendefinisikan data card dan widget untuk halaman Dashboard Admin/Operator Magang.
+type DashboardAdminMagangResponse struct {
+	TotalMahasiswa          int                `json:"total_mahasiswa"`
+	TempatMagang            int                `json:"tempat_magang"`
+	TempatAktif             int                `json:"tempat_aktif"`
+	TotalMentor             int                `json:"total_mentor"`
+	PenilaianSelesai        int                `json:"penilaian_selesai"`
+	PenilaianBelumSelesai   int                `json:"penilaian_belum_selesai"`
+	BelumPunyaTempatMagang  int                `json:"belum_punya_tempat_magang"`
+	BelumPunyaMentor        int                `json:"belum_punya_mentor"`
+	SedangMelaksanakanMagang int               `json:"sedang_melaksanakan_magang"`
+	ProgresPenilaian        int                `json:"progres_penilaian"`
+	ProgresPenilaianPersen  string             `json:"progres_penilaian_persen"`
+	AktivitasTerbaru        []AktivitasRingkas `json:"aktivitas_terbaru"`
+}
+
+// AktivitasRingkas mewakili satu item pada widget Aktivitas Terbaru di dashboard.
+type AktivitasRingkas struct {
+	ID        int       `json:"id"`
+	Pengguna  string    `json:"pengguna"`
+	Aktivitas string    `json:"aktivitas"`
+	Waktu     time.Time `json:"waktu"`
+	Judul     string    `json:"judul"`
+	Deskripsi string    `json:"deskripsi"`
 }
 
 // RingkasanPengguna menyimpan total akun berdasarkan peran sistem.

@@ -208,8 +208,54 @@ definitions:
       username:
         type: string
     type: object
+  dashboard.AktivitasRingkas:
+    properties:
+      aktivitas:
+        type: string
+      deskripsi:
+        type: string
+      id:
+        type: integer
+      judul:
+        type: string
+      pengguna:
+        type: string
+      waktu:
+        type: string
+    type: object
+  dashboard.DashboardAdminMagangResponse:
+    properties:
+      aktivitas_terbaru:
+        items:
+          $ref: '#/definitions/dashboard.AktivitasRingkas'
+        type: array
+      belum_punya_mentor:
+        type: integer
+      belum_punya_tempat_magang:
+        type: integer
+      penilaian_belum_selesai:
+        type: integer
+      penilaian_selesai:
+        type: integer
+      progres_penilaian:
+        type: integer
+      progres_penilaian_persen:
+        type: string
+      sedang_melaksanakan_magang:
+        type: integer
+      tempat_aktif:
+        type: integer
+      tempat_magang:
+        type: integer
+      total_mahasiswa:
+        type: integer
+      total_mentor:
+        type: integer
+    type: object
   dashboard.DashboardStatsResponse:
     properties:
+      dashboard_magang:
+        $ref: '#/definitions/dashboard.DashboardAdminMagangResponse'
       periode_aktif:
         items:
           $ref: '#/definitions/dashboard.PeriodeRingkas'
@@ -4115,10 +4161,47 @@ paths:
       summary: Rotasi refresh token
       tags:
       - Auth
+  /dashboard/magang:
+    get:
+      description: Mengembalikan 8 metrik card utama dashboard magang (Total Mahasiswa,
+        Tempat Magang, Total Mentor, Penilaian Selesai, Belum punya tempat magang,
+        Belum punya mentor, Sedang melaksanakan magang, Progres penilaian) dan daftar
+        aktivitas terbaru.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dashboard.DashboardAdminMagangResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+      security:
+      - BearerAuth: []
+      summary: Ambil statistik khusus Dashboard Admin/Operator Magang
+      tags:
+      - Dashboard
   /dashboard/stats:
     get:
       description: Mengembalikan ringkasan statistik sistem beserta metrik personal
-        sesuai aktor yang sedang login.
+        sesuai aktor yang sedang login. Jika menyertakan query parameter ?program=magang,
+        akan mengembalikan format khusus card dashboard admin magang.
+      parameters:
+      - description: 'Filter jenis program (misal: magang)'
+        in: query
+        name: program
+        type: string
       produces:
       - application/json
       responses:
