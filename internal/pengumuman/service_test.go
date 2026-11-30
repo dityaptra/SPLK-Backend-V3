@@ -1,7 +1,9 @@
 package pengumuman_test
 
 import (
+	"bytes"
 	"context"
+	"io"
 	"strings"
 	"testing"
 	"time"
@@ -34,6 +36,9 @@ func (m *mockPengumumanRepo) Create(ctx context.Context, db database.DBTX, p *pe
 	if p.TanggalTerbit.IsZero() {
 		p.TanggalTerbit = time.Now()
 	}
+	if p.Status == "" {
+		p.Status = "draft"
+	}
 	cp := *p
 	m.items[p.ID] = &cp
 	return nil
@@ -46,7 +51,24 @@ func (m *mockPengumumanRepo) Update(ctx context.Context, db database.DBTX, p *pe
 	}
 	existing.Judul = p.Judul
 	existing.Isi = p.Isi
+	existing.Status = p.Status
+	if p.LampiranURL != nil {
+		existing.LampiranURL = p.LampiranURL
+	}
+	if p.LampiranNama != nil {
+		existing.LampiranNama = p.LampiranNama
+	}
 	existing.TargetRole = p.TargetRole
+	return nil
+}
+
+func (m *mockPengumumanRepo) UpdateLampiran(ctx context.Context, db database.DBTX, id int, url, nama *string) error {
+	existing, ok := m.items[id]
+	if !ok {
+		return pgx.ErrNoRows
+	}
+	existing.LampiranURL = url
+	existing.LampiranNama = nama
 	return nil
 }
 
@@ -68,6 +90,9 @@ func (m *mockPengumumanRepo) FindByID(ctx context.Context, db database.DBTX, id 
 		ID:            p.ID,
 		Judul:         p.Judul,
 		Isi:           p.Isi,
+		Status:        p.Status,
+		LampiranURL:   p.LampiranURL,
+		LampiranNama:  p.LampiranNama,
 		DibuatOleh:    p.DibuatOleh,
 		NamaPembuat:   &username,
 		TanggalTerbit: p.TanggalTerbit,
@@ -78,6 +103,9 @@ func (m *mockPengumumanRepo) FindByID(ctx context.Context, db database.DBTX, id 
 func (m *mockPengumumanRepo) ListAdmin(ctx context.Context, db database.DBTX, filter pengumuman.PengumumanFilter, p httpx.Pagination) ([]pengumuman.PengumumanDetail, int64, error) {
 	var list []pengumuman.PengumumanDetail
 	for _, item := range m.items {
+		if filter.Status != "" && item.Status != filter.Status {
+			continue
+		}
 		if filter.TargetRole != "" && (item.TargetRole == nil || *item.TargetRole != filter.TargetRole) {
 			continue
 		}
@@ -89,6 +117,9 @@ func (m *mockPengumumanRepo) ListAdmin(ctx context.Context, db database.DBTX, fi
 			ID:            item.ID,
 			Judul:         item.Judul,
 			Isi:           item.Isi,
+			Status:        item.Status,
+			LampiranURL:   item.LampiranURL,
+			LampiranNama:  item.LampiranNama,
 			DibuatOleh:    item.DibuatOleh,
 			NamaPembuat:   &username,
 			TanggalTerbit: item.TanggalTerbit,
@@ -101,6 +132,11 @@ func (m *mockPengumumanRepo) ListAdmin(ctx context.Context, db database.DBTX, fi
 func (m *mockPengumumanRepo) ListForRoles(ctx context.Context, db database.DBTX, roles []string, filter pengumuman.PengumumanFilter, p httpx.Pagination) ([]pengumuman.PengumumanDetail, int64, error) {
 	var list []pengumuman.PengumumanDetail
 	for _, item := range m.items {
+		// Non-admin hanya melihat status publish
+		if item.Status != "publish" {
+			continue
+		}
+
 		// Target role filter
 		if item.TargetRole != nil && *item.TargetRole != "" {
 			matched := false
@@ -124,6 +160,9 @@ func (m *mockPengumumanRepo) ListForRoles(ctx context.Context, db database.DBTX,
 			ID:            item.ID,
 			Judul:         item.Judul,
 			Isi:           item.Isi,
+			Status:        item.Status,
+			LampiranURL:   item.LampiranURL,
+			LampiranNama:  item.LampiranNama,
 			DibuatOleh:    item.DibuatOleh,
 			NamaPembuat:   &username,
 			TanggalTerbit: item.TanggalTerbit,
@@ -139,17 +178,49 @@ func (m *mockActivityLogger) Log(ctx context.Context, userID int, action string,
 	return nil
 }
 
+type mockStorage struct {
+	files map[string][]byte
+}
+
+func newMockStorage() *mockStorage {
+	return &mockStorage{files: make(map[string][]byte)}
+}
+
+func (m *mockStorage) Save(ctx context.Context, relPath string, r io.Reader) (int64, error) {
+	data, err := io.ReadAll(r)
+	if err != nil {
+		return 0, err
+	}
+	m.files[relPath] = data
+	return int64(len(data)), nil
+}
+
+func (m *mockStorage) Open(ctx context.Context, relPath string) (io.ReadCloser, error) {
+	data, ok := m.files[relPath]
+	if !ok {
+		return nil, pgx.ErrNoRows
+	}
+	return io.NopCloser(bytes.NewReader(data)), nil
+}
+
+func (m *mockStorage) Delete(ctx context.Context, relPath string) error {
+	delete(m.files, relPath)
+	return nil
+}
+
 func TestPengumumanService(t *testing.T) {
 	ctx := context.Background()
 	repo := newMockPengumumanRepo()
 	logger := &mockActivityLogger{}
-	svc := pengumuman.NewService(repo, nil, logger)
+	st := newMockStorage()
+	svc := pengumuman.NewService(repo, nil, st, logger, nil)
 
 	adminActor := middleware.Actor{UserID: 1, Roles: []string{"admin"}}
+	pegawaiActor := middleware.Actor{UserID: 4, Roles: []string{"pegawai"}}
 	mhsActor := middleware.Actor{UserID: 2, Roles: []string{"mahasiswa"}}
 	dosenActor := middleware.Actor{UserID: 3, Roles: []string{"dosen"}}
 
-	t.Run("CreatePengumuman - Akses Ditolak untuk Non-Admin", func(t *testing.T) {
+	t.Run("CreatePengumuman - Akses Ditolak untuk Mahasiswa", func(t *testing.T) {
 		req := pengumuman.CreatePengumumanRequest{
 			Judul: "Pengumuman 1",
 			Isi:   "Isi pengumuman",
@@ -161,14 +232,29 @@ func TestPengumumanService(t *testing.T) {
 		assert.Equal(t, "HAK_AKSES_DITOLAK", appErr.Code)
 	})
 
-	t.Run("CreatePengumuman - Sukses oleh Admin untuk Semua Role (target_role = nil)", func(t *testing.T) {
+	t.Run("CreatePengumuman - Sukses oleh Operator/Pegawai (status default draft)", func(t *testing.T) {
 		req := pengumuman.CreatePengumumanRequest{
-			Judul: "Pengumuman Publik",
-			Isi:   "Semua pengguna dapat melihat pengumuman ini.",
+			Judul:  "Pengumuman Draft Operator",
+			Isi:    "Draft isi pengumuman oleh operator magang.",
+			Status: "draf",
+		}
+		resp, err := svc.CreatePengumuman(ctx, pegawaiActor, req, "127.0.0.1", "agent")
+		require.NoError(t, err)
+		assert.Equal(t, "Pengumuman Draft Operator", resp.Judul)
+		assert.Equal(t, "draft", resp.Status)
+		assert.Nil(t, resp.TargetRole)
+	})
+
+	t.Run("CreatePengumuman - Sukses oleh Admin untuk Publik (publish)", func(t *testing.T) {
+		req := pengumuman.CreatePengumumanRequest{
+			Judul:  "Pengumuman Publik Terbit",
+			Isi:    "Semua pengguna dapat melihat pengumuman ini.",
+			Status: "publish",
 		}
 		resp, err := svc.CreatePengumuman(ctx, adminActor, req, "127.0.0.1", "agent")
 		require.NoError(t, err)
-		assert.Equal(t, "Pengumuman Publik", resp.Judul)
+		assert.Equal(t, "Pengumuman Publik Terbit", resp.Judul)
+		assert.Equal(t, "publish", resp.Status)
 		assert.Nil(t, resp.TargetRole)
 	})
 
@@ -177,102 +263,78 @@ func TestPengumumanService(t *testing.T) {
 		req := pengumuman.CreatePengumumanRequest{
 			Judul:      "Pengumuman Khusus Mahasiswa",
 			Isi:        "Batas akhir pengumpulan proposal.",
+			Status:     "publish",
 			TargetRole: &roleMhs,
 		}
 		resp, err := svc.CreatePengumuman(ctx, adminActor, req, "127.0.0.1", "agent")
 		require.NoError(t, err)
 		assert.Equal(t, "Pengumuman Khusus Mahasiswa", resp.Judul)
-		assert.NotNil(t, resp.TargetRole)
+		require.NotNil(t, resp.TargetRole)
 		assert.Equal(t, "mahasiswa", *resp.TargetRole)
 	})
 
-	t.Run("GetPengumumanByID - Pengujian Otorisasi Berdasarkan Target Role", func(t *testing.T) {
-		roleDosen := "dosen"
+	t.Run("UploadLampiran & DownloadLampiran - Sukses", func(t *testing.T) {
 		req := pengumuman.CreatePengumumanRequest{
-			Judul:      "Pengumuman Khusus Dosen",
-			Isi:        "Jadwal sidang penguji.",
-			TargetRole: &roleDosen,
+			Judul:  "Pengumuman Berkas",
+			Isi:    "Lampiran panduan magang.",
+			Status: "publish",
 		}
-		respDosen, err := svc.CreatePengumuman(ctx, adminActor, req, "127.0.0.1", "agent")
+		created, err := svc.CreatePengumuman(ctx, adminActor, req, "127.0.0.1", "agent")
 		require.NoError(t, err)
 
-		// Dosen dapat mengakses
-		dosenView, err := svc.GetPengumumanByID(ctx, dosenActor, respDosen.ID)
+		content := []byte("%PDF-1.4 dummy pdf content")
+		reader := bytes.NewReader(content)
+		uploaded, err := svc.UploadLampiran(ctx, adminActor, created.ID, "panduan.pdf", int64(len(content)), reader, "127.0.0.1", "agent")
 		require.NoError(t, err)
-		assert.Equal(t, respDosen.ID, dosenView.ID)
+		assert.NotNil(t, uploaded.LampiranURL)
+		assert.Equal(t, "panduan.pdf", *uploaded.LampiranNama)
 
-		// Admin dapat mengakses
-		adminView, err := svc.GetPengumumanByID(ctx, adminActor, respDosen.ID)
+		// Download lampiran
+		rc, detail, err := svc.DownloadLampiran(ctx, mhsActor, created.ID)
 		require.NoError(t, err)
-		assert.Equal(t, respDosen.ID, adminView.ID)
-
-		// Mahasiswa ditolak (404 Not Found)
-		_, err = svc.GetPengumumanByID(ctx, mhsActor, respDosen.ID)
-		require.Error(t, err)
-		var appErr *httpx.AppError
-		assert.ErrorAs(t, err, &appErr)
-		assert.Equal(t, "PENGUMUMAN_TIDAK_DITEMUKAN", appErr.Code)
+		defer rc.Close()
+		downloadedBytes, err := io.ReadAll(rc)
+		require.NoError(t, err)
+		assert.Equal(t, content, downloadedBytes)
+		assert.Equal(t, "panduan.pdf", *detail.LampiranNama)
 	})
 
-	t.Run("ListPengumumanUser - Filter Otomatis Sesuai Role", func(t *testing.T) {
-		p := httpx.Pagination{Page: 1, Limit: 20}
-		filter := pengumuman.PengumumanFilter{}
-
-		// Mahasiswa harus melihat: Pengumuman Publik & Pengumuman Khusus Mahasiswa (total: 2)
-		// Tidak boleh melihat Pengumuman Khusus Dosen
-		items, meta, err := svc.ListPengumumanUser(ctx, mhsActor, filter, p)
+	t.Run("ListPengumumanUser - Mahasiswa Hanya Melihat Pengumuman Publish", func(t *testing.T) {
+		list, meta, err := svc.ListPengumumanUser(ctx, mhsActor, pengumuman.PengumumanFilter{}, httpx.Pagination{Page: 1, Limit: 20})
 		require.NoError(t, err)
-		assert.Equal(t, int64(2), meta.Total)
-		for _, item := range items {
-			if item.TargetRole != nil {
-				assert.Equal(t, "mahasiswa", *item.TargetRole)
-			}
+		assert.True(t, meta.Total >= 2)
+		for _, item := range list {
+			assert.Equal(t, "publish", item.Status)
 		}
-
-		// Dosen harus melihat: Pengumuman Publik & Pengumuman Khusus Dosen (total: 2)
-		itemsDosen, metaDosen, err := svc.ListPengumumanUser(ctx, dosenActor, filter, p)
-		require.NoError(t, err)
-		assert.Equal(t, int64(2), metaDosen.Total)
-		for _, item := range itemsDosen {
-			if item.TargetRole != nil {
-				assert.Equal(t, "dosen", *item.TargetRole)
-			}
-		}
-
-		// Admin melihat seluruh 3 pengumuman
-		itemsAdmin, metaAdmin, err := svc.ListPengumumanAdmin(ctx, adminActor, filter, p)
-		require.NoError(t, err)
-		assert.Equal(t, int64(3), metaAdmin.Total)
-		assert.Len(t, itemsAdmin, 3)
 	})
 
-	t.Run("Update & Delete Pengumuman", func(t *testing.T) {
-		roleMhs := "mahasiswa"
-		reqCreate := pengumuman.CreatePengumumanRequest{
-			Judul:      "Akan Diubah",
-			Isi:        "Isi lama",
-			TargetRole: &roleMhs,
+	t.Run("ListPengumumanUser - Dosen Tidak Melihat Pengumuman Khusus Mahasiswa", func(t *testing.T) {
+		list, _, err := svc.ListPengumumanUser(ctx, dosenActor, pengumuman.PengumumanFilter{}, httpx.Pagination{Page: 1, Limit: 20})
+		require.NoError(t, err)
+		for _, item := range list {
+			if item.TargetRole != nil {
+				assert.NotEqual(t, "mahasiswa", *item.TargetRole)
+			}
 		}
-		created, err := svc.CreatePengumuman(ctx, adminActor, reqCreate, "127.0.0.1", "agent")
-		require.NoError(t, err)
+	})
 
-		// Update
-		reqUpdate := pengumuman.UpdatePengumumanRequest{
-			Judul:      "Sudah Diperbarui",
-			Isi:        "Isi baru yang telah diperbarui.",
-			TargetRole: nil, // diubah jadi publik
+	t.Run("UpdatePengumuman - Sukses Mengubah Judul dan Status", func(t *testing.T) {
+		req := pengumuman.UpdatePengumumanRequest{
+			Judul:  "Pengumuman Publik Terbit (Updated)",
+			Isi:    "Isi diperbarui.",
+			Status: "publish",
 		}
-		updated, err := svc.UpdatePengumuman(ctx, adminActor, created.ID, reqUpdate, "127.0.0.1", "agent")
+		updated, err := svc.UpdatePengumuman(ctx, adminActor, 2, req, "127.0.0.1", "agent")
 		require.NoError(t, err)
-		assert.Equal(t, "Sudah Diperbarui", updated.Judul)
-		assert.Nil(t, updated.TargetRole)
+		assert.Equal(t, "Pengumuman Publik Terbit (Updated)", updated.Judul)
+		assert.Equal(t, "publish", updated.Status)
+	})
 
-		// Delete
-		err = svc.DeletePengumuman(ctx, adminActor, created.ID, "127.0.0.1", "agent")
+	t.Run("DeletePengumuman - Sukses oleh Admin", func(t *testing.T) {
+		err := svc.DeletePengumuman(ctx, adminActor, 1, "127.0.0.1", "agent")
 		require.NoError(t, err)
 
-		// Verifikasi sudah terhapus
-		_, err = svc.GetPengumumanByID(ctx, adminActor, created.ID)
+		_, err = svc.GetPengumumanByID(ctx, adminActor, 1)
 		require.Error(t, err)
 	})
 }

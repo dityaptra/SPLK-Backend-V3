@@ -488,7 +488,23 @@
     },
     {
       "name": "12. Get Daftar Pengumuman",
-      "event": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var res = pm.response.json();",
+              "if (res.data && res.data.length > 0) {",
+              "    pm.collectionVariables.set(\"id_pengumuman\", res.data[0].id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [
@@ -507,7 +523,140 @@
             "pengumuman"
           ]
         },
-        "description": "Melihat pengumuman yang sesuai dengan peran user atau pengumuman umum."
+        "description": "Melihat pengumuman yang sesuai dengan peran user atau pengumuman umum (hanya yang berstatus 'publish')."
+      },
+      "response": []
+    },
+    {
+      "name": "12a. Buat Pengumuman Baru (Admin / Operator)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 201 Created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "var res = pm.response.json();",
+              "if (res.data && res.data.id) {",
+              "    pm.collectionVariables.set(\"id_pengumuman\", res.data.id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_admin}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/pengumuman",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "admin",
+            "pengumuman"
+          ]
+        },
+        "description": "Membuat pengumuman baru dengan judul, status ('draft' atau 'publish'), isi pengumuman, dan lampiran opsional. Dapat diakses oleh Admin maupun Operator.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"judul\": \"Jadwal Pembekalan dan Pelepasan Magang MBKM\",\n  \"status\": \"publish\",\n  \"isi\": \"<p>Diberitahukan kepada seluruh mahasiswa peserta Magang MBKM bahwa pembekalan akan dilaksanakan pada hari Senin...</p>\",\n  \"target_role\": \"mahasiswa\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "12b. Unggah Lampiran Pengumuman (Admin / Operator)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_admin}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/pengumuman/{{id_pengumuman}}/lampiran",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "admin",
+            "pengumuman",
+            "{{id_pengumuman}}",
+            "lampiran"
+          ]
+        },
+        "description": "Mengunggah berkas lampiran (JPG, PNG, PDF, DOC, DOCX maks 5MB) ke pengumuman yang sudah dibuat.",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "lampiran",
+              "type": "file",
+              "src": []
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "12c. Unduh / Lihat Lampiran Pengumuman",
+      "event": [],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/pengumuman/{{id_pengumuman}}/lampiran",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "pengumuman",
+            "{{id_pengumuman}}",
+            "lampiran"
+          ]
+        },
+        "description": "Mengunduh atau melihat berkas fisik lampiran pengumuman."
       },
       "response": []
     },
@@ -1823,6 +1972,11 @@
     {
       "key": "id_user_hapus",
       "value": "99",
+      "type": "string"
+    },
+    {
+      "key": "id_pengumuman",
+      "value": "1",
       "type": "string"
     }
   ]

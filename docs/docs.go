@@ -2240,19 +2240,25 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Admin melihat seluruh daftar pengumuman sistem dengan filter target role dan pencarian teks.",
+                "description": "Admin dan operator melihat seluruh daftar pengumuman sistem dengan filter target role, status (draft/publish), dan pencarian teks.",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "Pengumuman"
                 ],
-                "summary": "Daftar seluruh pengumuman (Admin)",
+                "summary": "Daftar seluruh pengumuman (Admin/Operator)",
                 "parameters": [
                     {
                         "type": "string",
                         "description": "Filter target role",
                         "name": "target_role",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter status (draft / publish)",
+                        "name": "status",
                         "in": "query"
                     },
                     {
@@ -2316,8 +2322,9 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Admin membuat pengumuman baru yang dapat ditargetkan ke peran tertentu atau semua pengguna.",
+                "description": "Admin atau operator membuat pengumuman baru (judul, isi, status draft/publish, dan berkas lampiran opsional). Mendukung format JSON dan multipart/form-data.",
                 "consumes": [
+                    "multipart/form-data",
                     "application/json"
                 ],
                 "produces": [
@@ -2326,13 +2333,42 @@ const docTemplate = `{
                 "tags": [
                     "Pengumuman"
                 ],
-                "summary": "Buat pengumuman baru (Admin)",
+                "summary": "Buat pengumuman baru (Admin/Operator)",
                 "parameters": [
                     {
-                        "description": "Data pengumuman",
+                        "type": "string",
+                        "description": "Judul pengumuman (multipart)",
+                        "name": "judul",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Isi rincian pengumuman (multipart)",
+                        "name": "isi",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Status: draft atau publish (multipart, default: draft)",
+                        "name": "status",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Target peran (multipart, opsional)",
+                        "name": "target_role",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "file",
+                        "description": "Berkas lampiran (JPG, PNG, PDF, DOC, DOCX maks 5MB)",
+                        "name": "lampiran",
+                        "in": "formData"
+                    },
+                    {
+                        "description": "Data pengumuman (JSON)",
                         "name": "request",
                         "in": "body",
-                        "required": true,
                         "schema": {
                             "$ref": "#/definitions/pengumuman.CreatePengumumanRequest"
                         }
@@ -2374,6 +2410,12 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/httpx.AppError"
                         }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
                     }
                 }
             }
@@ -2385,8 +2427,9 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Admin memperbarui judul, isi, atau target peran pengumuman.",
+                "description": "Admin atau operator memperbarui judul, isi, status (draft/publish), lampiran, atau target peran pengumuman.",
                 "consumes": [
+                    "multipart/form-data",
                     "application/json"
                 ],
                 "produces": [
@@ -2395,7 +2438,7 @@ const docTemplate = `{
                 "tags": [
                     "Pengumuman"
                 ],
-                "summary": "Perbarui pengumuman (Admin)",
+                "summary": "Perbarui pengumuman (Admin/Operator)",
                 "parameters": [
                     {
                         "type": "integer",
@@ -2405,10 +2448,39 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "description": "Data perubahan pengumuman",
+                        "type": "string",
+                        "description": "Judul pengumuman (multipart)",
+                        "name": "judul",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Isi rincian pengumuman (multipart)",
+                        "name": "isi",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Status: draft atau publish (multipart)",
+                        "name": "status",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Target peran (multipart, opsional)",
+                        "name": "target_role",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "file",
+                        "description": "Berkas lampiran baru (JPG, PNG, PDF, DOC, DOCX maks 5MB)",
+                        "name": "lampiran",
+                        "in": "formData"
+                    },
+                    {
+                        "description": "Data perubahan pengumuman (JSON)",
                         "name": "request",
                         "in": "body",
-                        "required": true,
                         "schema": {
                             "$ref": "#/definitions/pengumuman.UpdatePengumumanRequest"
                         }
@@ -2456,6 +2528,12 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/httpx.AppError"
                         }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
                     }
                 }
             },
@@ -2465,14 +2543,14 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Admin menghapus pengumuman berdasarkan ID.",
+                "description": "Admin atau operator menghapus pengumuman beserta file lampirannya berdasarkan ID.",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "Pengumuman"
                 ],
-                "summary": "Hapus pengumuman (Admin)",
+                "summary": "Hapus pengumuman (Admin/Operator)",
                 "parameters": [
                     {
                         "type": "integer",
@@ -2498,6 +2576,160 @@ const docTemplate = `{
                                             "additionalProperties": {
                                                 "type": "string"
                                             }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/pengumuman/{id}/lampiran": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mengunggah berkas gambar atau dokumen pendukung pengumuman (JPG, PNG, PDF, DOC, DOCX maks 5MB).",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pengumuman"
+                ],
+                "summary": "Unggah berkas lampiran pengumuman (Admin/Operator)",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Pengumuman",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "Berkas lampiran (atau parameter file)",
+                        "name": "lampiran",
+                        "in": "formData",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/pengumuman.PengumumanResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Menghapus berkas lampiran pengumuman tanpa menghapus pengumuman itu sendiri.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pengumuman"
+                ],
+                "summary": "Hapus berkas lampiran pengumuman (Admin/Operator)",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Pengumuman",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/pengumuman.PengumumanResponse"
                                         }
                                     }
                                 }
@@ -5214,14 +5446,14 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Pengguna melihat daftar pengumuman yang relevan dengan perannya (termasuk pengumuman umum/publik).",
+                "description": "Pengguna melihat daftar pengumuman berstatus publish yang relevan dengan perannya (termasuk pengumuman umum/publik).",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "Pengumuman"
                 ],
-                "summary": "Daftar pengumuman relevan (Pengguna Login)",
+                "summary": "Daftar pengumuman terpublikasi (Pengguna Login)",
                 "parameters": [
                     {
                         "type": "string",
@@ -5280,7 +5512,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Mengambil detail satu pengumuman. Pengguna biasa hanya dapat mengakses jika target_role sesuai atau terbuka untuk semua.",
+                "description": "Mengambil detail satu pengumuman. Pengguna biasa hanya dapat mengakses pengumuman berstatus publish yang target_role-nya sesuai.",
                 "produces": [
                     "application/json"
                 ],
@@ -5320,6 +5552,52 @@ const docTemplate = `{
                         "description": "Bad Request",
                         "schema": {
                             "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    }
+                }
+            }
+        },
+        "/pengumuman/{id}/lampiran": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mengunduh berkas fisik lampiran pengumuman berdasarkan ID pengumuman.",
+                "produces": [
+                    "application/octet-stream"
+                ],
+                "tags": [
+                    "Pengumuman"
+                ],
+                "summary": "Unduh atau lihat berkas lampiran pengumuman",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Pengumuman",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
                         }
                     },
                     "401": {
@@ -7366,6 +7644,16 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 150
                 },
+                "lampiran_nama": {
+                    "type": "string"
+                },
+                "lampiran_url": {
+                    "type": "string"
+                },
+                "status": {
+                    "description": "\"draft\" / \"publish\" (default: \"draft\")",
+                    "type": "string"
+                },
                 "target_role": {
                     "description": "Jika null/kosong, berarti untuk semua role",
                     "type": "string"
@@ -7387,7 +7675,17 @@ const docTemplate = `{
                 "judul": {
                     "type": "string"
                 },
+                "lampiran_nama": {
+                    "type": "string"
+                },
+                "lampiran_url": {
+                    "type": "string"
+                },
                 "nama_pembuat": {
+                    "type": "string"
+                },
+                "status": {
+                    "description": "\"draft\" atau \"publish\"",
                     "type": "string"
                 },
                 "tanggal_terbit": {
@@ -7411,6 +7709,15 @@ const docTemplate = `{
                 "judul": {
                     "type": "string",
                     "maxLength": 150
+                },
+                "lampiran_nama": {
+                    "type": "string"
+                },
+                "lampiran_url": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
                 },
                 "target_role": {
                     "type": "string"

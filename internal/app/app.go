@@ -123,7 +123,7 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, logger *slog.Logger) *gin
 	logbookHandler := logbook.NewHandler(logbookSvc)
 	penilaianHandler := penilaian.NewHandler(penilaianSvc)
 	pengumumanRepo := pengumuman.NewRepository()
-	pengumumanSvc := pengumuman.NewService(pengumumanRepo, pool, actLogger)
+	pengumumanSvc := pengumuman.NewService(pengumumanRepo, pool, st, actLogger, cfg)
 	pengumumanHandler := pengumuman.NewHandler(pengumumanSvc)
 	spdRepo := spd.NewRepository()
 	spdSvc := spd.NewService(spdRepo, pool, st, actLogger, cfg)

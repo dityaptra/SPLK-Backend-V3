@@ -768,6 +768,13 @@ definitions:
       judul:
         maxLength: 150
         type: string
+      lampiran_nama:
+        type: string
+      lampiran_url:
+        type: string
+      status:
+        description: '"draft" / "publish" (default: "draft")'
+        type: string
       target_role:
         description: Jika null/kosong, berarti untuk semua role
         type: string
@@ -785,7 +792,14 @@ definitions:
         type: string
       judul:
         type: string
+      lampiran_nama:
+        type: string
+      lampiran_url:
+        type: string
       nama_pembuat:
+        type: string
+      status:
+        description: '"draft" atau "publish"'
         type: string
       tanggal_terbit:
         type: string
@@ -798,6 +812,12 @@ definitions:
         type: string
       judul:
         maxLength: 150
+        type: string
+      lampiran_nama:
+        type: string
+      lampiran_url:
+        type: string
+      status:
         type: string
       target_role:
         type: string
@@ -3100,12 +3120,16 @@ paths:
       - Pendaftaran
   /admin/pengumuman:
     get:
-      description: Admin melihat seluruh daftar pengumuman sistem dengan filter target
-        role dan pencarian teks.
+      description: Admin dan operator melihat seluruh daftar pengumuman sistem dengan
+        filter target role, status (draft/publish), dan pencarian teks.
       parameters:
       - description: Filter target role
         in: query
         name: target_role
+        type: string
+      - description: Filter status (draft / publish)
+        in: query
+        name: status
         type: string
       - description: Pencarian judul atau isi
         in: query
@@ -3143,19 +3167,39 @@ paths:
             $ref: '#/definitions/httpx.AppError'
       security:
       - BearerAuth: []
-      summary: Daftar seluruh pengumuman (Admin)
+      summary: Daftar seluruh pengumuman (Admin/Operator)
       tags:
       - Pengumuman
     post:
       consumes:
+      - multipart/form-data
       - application/json
-      description: Admin membuat pengumuman baru yang dapat ditargetkan ke peran tertentu
-        atau semua pengguna.
+      description: Admin atau operator membuat pengumuman baru (judul, isi, status
+        draft/publish, dan berkas lampiran opsional). Mendukung format JSON dan multipart/form-data.
       parameters:
-      - description: Data pengumuman
+      - description: Judul pengumuman (multipart)
+        in: formData
+        name: judul
+        type: string
+      - description: Isi rincian pengumuman (multipart)
+        in: formData
+        name: isi
+        type: string
+      - description: 'Status: draft atau publish (multipart, default: draft)'
+        in: formData
+        name: status
+        type: string
+      - description: Target peran (multipart, opsional)
+        in: formData
+        name: target_role
+        type: string
+      - description: Berkas lampiran (JPG, PNG, PDF, DOC, DOCX maks 5MB)
+        in: formData
+        name: lampiran
+        type: file
+      - description: Data pengumuman (JSON)
         in: body
         name: request
-        required: true
         schema:
           $ref: '#/definitions/pengumuman.CreatePengumumanRequest'
       produces:
@@ -3182,14 +3226,19 @@ paths:
           description: Forbidden
           schema:
             $ref: '#/definitions/httpx.AppError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.AppError'
       security:
       - BearerAuth: []
-      summary: Buat pengumuman baru (Admin)
+      summary: Buat pengumuman baru (Admin/Operator)
       tags:
       - Pengumuman
   /admin/pengumuman/{id}:
     delete:
-      description: Admin menghapus pengumuman berdasarkan ID.
+      description: Admin atau operator menghapus pengumuman beserta file lampirannya
+        berdasarkan ID.
       parameters:
       - description: ID Pengumuman
         in: path
@@ -3228,23 +3277,44 @@ paths:
             $ref: '#/definitions/httpx.AppError'
       security:
       - BearerAuth: []
-      summary: Hapus pengumuman (Admin)
+      summary: Hapus pengumuman (Admin/Operator)
       tags:
       - Pengumuman
     put:
       consumes:
+      - multipart/form-data
       - application/json
-      description: Admin memperbarui judul, isi, atau target peran pengumuman.
+      description: Admin atau operator memperbarui judul, isi, status (draft/publish),
+        lampiran, atau target peran pengumuman.
       parameters:
       - description: ID Pengumuman
         in: path
         name: id
         required: true
         type: integer
-      - description: Data perubahan pengumuman
+      - description: Judul pengumuman (multipart)
+        in: formData
+        name: judul
+        type: string
+      - description: Isi rincian pengumuman (multipart)
+        in: formData
+        name: isi
+        type: string
+      - description: 'Status: draft atau publish (multipart)'
+        in: formData
+        name: status
+        type: string
+      - description: Target peran (multipart, opsional)
+        in: formData
+        name: target_role
+        type: string
+      - description: Berkas lampiran baru (JPG, PNG, PDF, DOC, DOCX maks 5MB)
+        in: formData
+        name: lampiran
+        type: file
+      - description: Data perubahan pengumuman (JSON)
         in: body
         name: request
-        required: true
         schema:
           $ref: '#/definitions/pengumuman.UpdatePengumumanRequest'
       produces:
@@ -3275,9 +3345,109 @@ paths:
           description: Not Found
           schema:
             $ref: '#/definitions/httpx.AppError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.AppError'
       security:
       - BearerAuth: []
-      summary: Perbarui pengumuman (Admin)
+      summary: Perbarui pengumuman (Admin/Operator)
+      tags:
+      - Pengumuman
+  /admin/pengumuman/{id}/lampiran:
+    delete:
+      description: Menghapus berkas lampiran pengumuman tanpa menghapus pengumuman
+        itu sendiri.
+      parameters:
+      - description: ID Pengumuman
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/pengumuman.PengumumanResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+      security:
+      - BearerAuth: []
+      summary: Hapus berkas lampiran pengumuman (Admin/Operator)
+      tags:
+      - Pengumuman
+    post:
+      consumes:
+      - multipart/form-data
+      description: Mengunggah berkas gambar atau dokumen pendukung pengumuman (JPG,
+        PNG, PDF, DOC, DOCX maks 5MB).
+      parameters:
+      - description: ID Pengumuman
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Berkas lampiran (atau parameter file)
+        in: formData
+        name: lampiran
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/pengumuman.PengumumanResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+      security:
+      - BearerAuth: []
+      summary: Unggah berkas lampiran pengumuman (Admin/Operator)
       tags:
       - Pengumuman
   /admin/periode:
@@ -4976,8 +5146,8 @@ paths:
       - Penilaian
   /pengumuman:
     get:
-      description: Pengguna melihat daftar pengumuman yang relevan dengan perannya
-        (termasuk pengumuman umum/publik).
+      description: Pengguna melihat daftar pengumuman berstatus publish yang relevan
+        dengan perannya (termasuk pengumuman umum/publik).
       parameters:
       - description: Pencarian judul atau isi
         in: query
@@ -5011,13 +5181,13 @@ paths:
             $ref: '#/definitions/httpx.AppError'
       security:
       - BearerAuth: []
-      summary: Daftar pengumuman relevan (Pengguna Login)
+      summary: Daftar pengumuman terpublikasi (Pengguna Login)
       tags:
       - Pengumuman
   /pengumuman/{id}:
     get:
       description: Mengambil detail satu pengumuman. Pengguna biasa hanya dapat mengakses
-        jika target_role sesuai atau terbuka untuk semua.
+        pengumuman berstatus publish yang target_role-nya sesuai.
       parameters:
       - description: ID Pengumuman
         in: path
@@ -5051,6 +5221,35 @@ paths:
       security:
       - BearerAuth: []
       summary: Ambil detail pengumuman
+      tags:
+      - Pengumuman
+  /pengumuman/{id}/lampiran:
+    get:
+      description: Mengunduh berkas fisik lampiran pengumuman berdasarkan ID pengumuman.
+      parameters:
+      - description: ID Pengumuman
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+      security:
+      - BearerAuth: []
+      summary: Unduh atau lihat berkas lampiran pengumuman
       tags:
       - Pengumuman
   /periode:

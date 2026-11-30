@@ -427,6 +427,9 @@ CREATE TABLE IF NOT EXISTS "pengumuman" (
     "id"             SERIAL      NOT NULL,
     "judul"          VARCHAR(150) NOT NULL,
     "isi"            TEXT        NOT NULL,
+    "status"         VARCHAR(20) NOT NULL DEFAULT 'publish',
+    "lampiran_url"   VARCHAR(255),
+    "lampiran_nama"  VARCHAR(255),
     "dibuat_oleh"    INTEGER,    -- id_user
     "tanggal_terbit" TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
     -- Jika NULL berarti untuk semua, jika diisi targetkan role tertentu

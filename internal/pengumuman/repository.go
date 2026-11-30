@@ -21,6 +21,7 @@ type Repository interface {
 	FindByID(ctx context.Context, db database.DBTX, id int) (*PengumumanDetail, error)
 	ListAdmin(ctx context.Context, db database.DBTX, filter PengumumanFilter, p httpx.Pagination) ([]PengumumanDetail, int64, error)
 	ListForRoles(ctx context.Context, db database.DBTX, roles []string, filter PengumumanFilter, p httpx.Pagination) ([]PengumumanDetail, int64, error)
+	UpdateLampiran(ctx context.Context, db database.DBTX, id int, url, nama *string) error
 }
 
 type repository struct{}
@@ -34,21 +35,43 @@ func (r *repository) Create(ctx context.Context, db database.DBTX, p *Pengumuman
 	if p.TanggalTerbit.IsZero() {
 		p.TanggalTerbit = time.Now()
 	}
+	if p.Status == "" {
+		p.Status = "draft"
+	}
 	query := `
-		INSERT INTO pengumuman (judul, isi, dibuat_oleh, tanggal_terbit, target_role)
-		VALUES ($1, $2, $3, $4, $5)
+		INSERT INTO pengumuman (judul, isi, status, lampiran_url, lampiran_nama, dibuat_oleh, tanggal_terbit, target_role)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 		RETURNING id, tanggal_terbit
 	`
-	return db.QueryRow(ctx, query, p.Judul, p.Isi, p.DibuatOleh, p.TanggalTerbit, p.TargetRole).Scan(&p.ID, &p.TanggalTerbit)
+	return db.QueryRow(ctx, query, p.Judul, p.Isi, p.Status, p.LampiranURL, p.LampiranNama, p.DibuatOleh, p.TanggalTerbit, p.TargetRole).Scan(&p.ID, &p.TanggalTerbit)
 }
 
 func (r *repository) Update(ctx context.Context, db database.DBTX, p *Pengumuman) error {
+	if p.Status == "" {
+		p.Status = "draft"
+	}
 	query := `
 		UPDATE pengumuman
-		SET judul = $1, isi = $2, target_role = $3
-		WHERE id = $4
+		SET judul = $1, isi = $2, status = $3, lampiran_url = COALESCE($4, lampiran_url), lampiran_nama = COALESCE($5, lampiran_nama), target_role = $6
+		WHERE id = $7
 	`
-	tag, err := db.Exec(ctx, query, p.Judul, p.Isi, p.TargetRole, p.ID)
+	tag, err := db.Exec(ctx, query, p.Judul, p.Isi, p.Status, p.LampiranURL, p.LampiranNama, p.TargetRole, p.ID)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return pgx.ErrNoRows
+	}
+	return nil
+}
+
+func (r *repository) UpdateLampiran(ctx context.Context, db database.DBTX, id int, url, nama *string) error {
+	query := `
+		UPDATE pengumuman
+		SET lampiran_url = $1, lampiran_nama = $2
+		WHERE id = $3
+	`
+	tag, err := db.Exec(ctx, query, url, nama, id)
 	if err != nil {
 		return err
 	}
@@ -72,7 +95,7 @@ func (r *repository) Delete(ctx context.Context, db database.DBTX, id int) error
 
 func (r *repository) FindByID(ctx context.Context, db database.DBTX, id int) (*PengumumanDetail, error) {
 	query := `
-		SELECT p.id, p.judul, p.isi, p.dibuat_oleh, u.username, p.tanggal_terbit, p.target_role
+		SELECT p.id, p.judul, p.isi, COALESCE(p.status, 'publish'), p.lampiran_url, p.lampiran_nama, p.dibuat_oleh, u.username, p.tanggal_terbit, p.target_role
 		FROM pengumuman p
 		LEFT JOIN users u ON p.dibuat_oleh = u.id
 		WHERE p.id = $1
@@ -82,6 +105,9 @@ func (r *repository) FindByID(ctx context.Context, db database.DBTX, id int) (*P
 		&d.ID,
 		&d.Judul,
 		&d.Isi,
+		&d.Status,
+		&d.LampiranURL,
+		&d.LampiranNama,
 		&d.DibuatOleh,
 		&d.NamaPembuat,
 		&d.TanggalTerbit,
@@ -100,6 +126,12 @@ func (r *repository) ListAdmin(ctx context.Context, db database.DBTX, filter Pen
 	var conditions []string
 	var args []any
 	argIdx := 1
+
+	if strings.TrimSpace(filter.Status) != "" {
+		conditions = append(conditions, fmt.Sprintf("p.status = $%d", argIdx))
+		args = append(args, strings.TrimSpace(filter.Status))
+		argIdx++
+	}
 
 	if strings.TrimSpace(filter.TargetRole) != "" {
 		conditions = append(conditions, fmt.Sprintf("p.target_role = $%d", argIdx))
@@ -125,7 +157,7 @@ func (r *repository) ListAdmin(ctx context.Context, db database.DBTX, filter Pen
 	}
 
 	query := fmt.Sprintf(`
-		SELECT p.id, p.judul, p.isi, p.dibuat_oleh, u.username, p.tanggal_terbit, p.target_role
+		SELECT p.id, p.judul, p.isi, COALESCE(p.status, 'publish'), p.lampiran_url, p.lampiran_nama, p.dibuat_oleh, u.username, p.tanggal_terbit, p.target_role
 		FROM pengumuman p
 		LEFT JOIN users u ON p.dibuat_oleh = u.id
 		%s
@@ -153,6 +185,9 @@ func (r *repository) ListAdmin(ctx context.Context, db database.DBTX, filter Pen
 			&item.ID,
 			&item.Judul,
 			&item.Isi,
+			&item.Status,
+			&item.LampiranURL,
+			&item.LampiranNama,
 			&item.DibuatOleh,
 			&item.NamaPembuat,
 			&item.TanggalTerbit,
@@ -174,6 +209,9 @@ func (r *repository) ListForRoles(ctx context.Context, db database.DBTX, roles [
 	var args []any
 	argIdx := 1
 
+	// Pengguna non-admin hanya dapat melihat pengumuman yang berstatus 'publish'
+	conditions = append(conditions, "COALESCE(p.status, 'publish') = 'publish'")
+
 	// Filter target role: NULL / kosong (untuk semua) atau sama dengan salah satu peran user
 	if len(roles) > 0 {
 		conditions = append(conditions, fmt.Sprintf("(p.target_role IS NULL OR p.target_role = '' OR p.target_role = ANY($%d))", argIdx))
@@ -189,10 +227,7 @@ func (r *repository) ListForRoles(ctx context.Context, db database.DBTX, roles [
 		argIdx++
 	}
 
-	whereClause := ""
-	if len(conditions) > 0 {
-		whereClause = "WHERE " + strings.Join(conditions, " AND ")
-	}
+	whereClause := "WHERE " + strings.Join(conditions, " AND ")
 
 	countQuery := fmt.Sprintf(`SELECT COUNT(*) FROM pengumuman p %s`, whereClause)
 	var total int64
@@ -201,7 +236,7 @@ func (r *repository) ListForRoles(ctx context.Context, db database.DBTX, roles [
 	}
 
 	query := fmt.Sprintf(`
-		SELECT p.id, p.judul, p.isi, p.dibuat_oleh, u.username, p.tanggal_terbit, p.target_role
+		SELECT p.id, p.judul, p.isi, COALESCE(p.status, 'publish'), p.lampiran_url, p.lampiran_nama, p.dibuat_oleh, u.username, p.tanggal_terbit, p.target_role
 		FROM pengumuman p
 		LEFT JOIN users u ON p.dibuat_oleh = u.id
 		%s
@@ -229,6 +264,9 @@ func (r *repository) ListForRoles(ctx context.Context, db database.DBTX, roles [
 			&item.ID,
 			&item.Judul,
 			&item.Isi,
+			&item.Status,
+			&item.LampiranURL,
+			&item.LampiranNama,
 			&item.DibuatOleh,
 			&item.NamaPembuat,
 			&item.TanggalTerbit,

@@ -14,11 +14,20 @@ func RegisterRoutes(adminGroup *gin.RouterGroup, authGroup *gin.RouterGroup, h *
 		adminGroup.DELETE("/pengumuman/:id", h.Delete)
 		adminGroup.GET("/pengumuman", h.ListAdmin)
 		adminGroup.GET("/pengumuman/:id", h.GetByID)
+		adminGroup.POST("/pengumuman/:id/lampiran", h.UploadLampiran)
+		adminGroup.DELETE("/pengumuman/:id/lampiran", h.DeleteLampiran)
 	}
 
-	// Endpoint baca untuk seluruh pengguna terautentikasi
+	// Endpoint baca dan akses untuk seluruh pengguna terautentikasi
 	if authGroup != nil {
 		authGroup.GET("/pengumuman", h.ListUser)
 		authGroup.GET("/pengumuman/:id", h.GetByID)
+		authGroup.GET("/pengumuman/:id/lampiran", h.DownloadLampiran)
+		// Mengizinkan operator/pegawai mengakses aksi pengumuman langsung
+		authGroup.POST("/pengumuman", h.Create)
+		authGroup.PUT("/pengumuman/:id", h.Update)
+		authGroup.DELETE("/pengumuman/:id", h.Delete)
+		authGroup.POST("/pengumuman/:id/lampiran", h.UploadLampiran)
+		authGroup.DELETE("/pengumuman/:id/lampiran", h.DeleteLampiran)
 	}
 }
