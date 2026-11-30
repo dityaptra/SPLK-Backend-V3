@@ -2,12 +2,15 @@ package user
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"splk-backend/internal/database"
+	"splk-backend/internal/middleware"
 	"splk-backend/internal/platform/httpx"
 	"splk-backend/internal/platform/security"
 	"splk-backend/internal/tempat"
@@ -50,6 +53,7 @@ type Service interface {
 	GetUserByID(ctx context.Context, id int) (*UserRecord, []string, error)
 	SetUserStatus(ctx context.Context, id int, isActive bool) error
 	ResetPassword(ctx context.Context, id int, req ResetPasswordRequest) error
+	DeleteUser(ctx context.Context, actor middleware.Actor, id int) error
 }
 
 type userService struct {
@@ -643,4 +647,43 @@ func (s *userService) ResetPassword(ctx context.Context, id int, req ResetPasswo
 		}
 		return s.repo.DeleteTokensByUserID(ctx, tx, id)
 	})
+}
+
+func (s *userService) DeleteUser(ctx context.Context, actor middleware.Actor, id int) error {
+	if actor.UserID == id {
+		return httpx.BadRequest("TIDAK_DAPAT_HAPUS_DIRI_SENDIRI", "admin tidak dapat menghapus akunnya sendiri")
+	}
+
+	existing, err := s.repo.FindUserByID(ctx, s.pool, id)
+	if err != nil {
+		return err
+	}
+	if existing == nil {
+		return httpx.NotFound("USER_TIDAK_DITEMUKAN", "pengguna tidak ditemukan")
+	}
+
+	hasRelated, reason, err := s.repo.CheckUserHasRelatedData(ctx, s.pool, id)
+	if err != nil {
+		return err
+	}
+	if hasRelated {
+		return httpx.Conflict("DATA_TERKAIT", fmt.Sprintf("akun pengguna tidak dapat dihapus permanen karena %s. Silakan nonaktifkan status akun (is_active = false) sebagai gantinya.", reason))
+	}
+
+	if s.pool != nil {
+		err = database.WithTx(ctx, s.pool, func(tx pgx.Tx) error {
+			return s.repo.DeleteUser(ctx, tx, id)
+		})
+	} else {
+		err = s.repo.DeleteUser(ctx, nil, id)
+	}
+	if err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23503" {
+			return httpx.Conflict("DATA_TERKAIT", "akun pengguna tidak dapat dihapus permanen karena memiliki relasi data historis di sistem. Silakan nonaktifkan status akun (is_active = false) sebagai gantinya.")
+		}
+		return database.MapError(err)
+	}
+
+	return nil
 }

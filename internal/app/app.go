@@ -14,9 +14,11 @@ import (
 	"splk-backend/internal/akademik"
 	"splk-backend/internal/auth"
 	"splk-backend/internal/config"
+	"splk-backend/internal/dashboard"
 	"splk-backend/internal/dokumen"
 	"splk-backend/internal/jurnal"
 	"splk-backend/internal/kkn"
+	"splk-backend/internal/logaktivitas"
 	"splk-backend/internal/logbook"
 	"splk-backend/internal/middleware"
 	"splk-backend/internal/pendaftaran"
@@ -126,6 +128,12 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, logger *slog.Logger) *gin
 	spdRepo := spd.NewRepository()
 	spdSvc := spd.NewService(spdRepo, pool, st, actLogger, cfg)
 	spdHandler := spd.NewHandler(spdSvc, cfg)
+	dashboardRepo := dashboard.NewRepository()
+	dashboardSvc := dashboard.NewService(dashboardRepo, pool)
+	dashboardHandler := dashboard.NewHandler(dashboardSvc)
+	logaktivitasRepo := logaktivitas.NewRepository()
+	logaktivitasSvc := logaktivitas.NewService(logaktivitasRepo, pool)
+	logaktivitasHandler := logaktivitas.NewHandler(logaktivitasSvc)
 
 	// 7. Middleware Keamanan
 	authMiddleware := middleware.Auth(cfg.JWTSecret)
@@ -171,6 +179,8 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, logger *slog.Logger) *gin
 			penilaian.RegisterRoutes(authGroupGeneral, penilaianHandler)
 			pengumuman.RegisterRoutes(nil, authGroupGeneral, pengumumanHandler)
 			spd.RegisterRoutes(authGroupGeneral, spdHandler, pegawaiOrAdminMiddleware)
+			dashboard.RegisterRoutes(authGroupGeneral, dashboardHandler)
+			logaktivitas.RegisterRoutes(authGroupGeneral, logaktivitasHandler)
 		}
 	}
 
@@ -207,6 +217,8 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, logger *slog.Logger) *gin
 			penilaian.RegisterRoutes(authDirectGeneral, penilaianHandler)
 			pengumuman.RegisterRoutes(nil, authDirectGeneral, pengumumanHandler)
 			spd.RegisterRoutes(authDirectGeneral, spdHandler, pegawaiOrAdminMiddleware)
+			dashboard.RegisterRoutes(authDirectGeneral, dashboardHandler)
+			logaktivitas.RegisterRoutes(authDirectGeneral, logaktivitasHandler)
 		}
 	}
 

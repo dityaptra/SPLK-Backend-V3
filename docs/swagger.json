@@ -3126,6 +3126,71 @@
                         }
                     }
                 }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Menghapus akun pengguna dan profil terkait secara permanen jika pengguna belum memiliki riwayat data aktif di sistem (pendaftaran, penilaian, dll). Admin tidak dapat menghapus akunnya sendiri.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "User"
+                ],
+                "summary": "Hapus akun pengguna (Admin)",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID User",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    }
+                }
             }
         },
         "/admin/users/{id}/reset-password": {
@@ -3509,6 +3574,37 @@
                 }
             }
         },
+        "/dashboard/stats": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mengembalikan ringkasan statistik sistem beserta metrik personal sesuai aktor yang sedang login.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Dashboard"
+                ],
+                "summary": "Ambil data statistik agregat dashboard",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dashboard.DashboardStatsResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    }
+                }
+            }
+        },
         "/dokumen/{id}": {
             "delete": {
                 "security": [
@@ -3858,6 +3954,178 @@
                     },
                     "422": {
                         "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    }
+                }
+            }
+        },
+        "/log-aktivitas": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mengambil riwayat audit log aktivitas dengan filter dan paginasi. Admin dan Pegawai dapat melihat seluruh log sistem; pengguna lain hanya melihat log miliknya sendiri.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Log Aktivitas"
+                ],
+                "summary": "Ambil daftar log aktivitas sistem",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Filter berdasarkan ID User (khusus Admin/Pegawai)",
+                        "name": "id_user",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter berdasarkan jenis aksi (contoh: login, logout, aktifkan_periode)",
+                        "name": "action",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Filter berdasarkan status keberhasilan (true = berhasil, false = gagal)",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Pencarian nama user, action, atau IP address",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Tanggal awal (format: YYYY-MM-DD)",
+                        "name": "start_date",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Tanggal akhir (format: YYYY-MM-DD)",
+                        "name": "end_date",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Nomor halaman (default: 1)",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Jumlah data per halaman (default: 20, max: 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.ListResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/logaktivitas.LogAktivitasResponse"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    }
+                }
+            }
+        },
+        "/log-aktivitas/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mengambil satu entri audit log aktivitas spesifik. Pengguna biasa hanya dapat mengakses log miliknya.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Log Aktivitas"
+                ],
+                "summary": "Ambil detail log aktivitas berdasarkan ID",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Log Aktivitas",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/logaktivitas.LogAktivitasResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/httpx.AppError"
                         }
@@ -5859,6 +6127,73 @@
                         }
                     }
                 }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Tempat Program"
+                ],
+                "summary": "Tambah pembimbing lapangan / mentor ke tempat pelaksanaan program",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Tempat Program",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Data pembimbing lapangan",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/tempat.CreatePembimbingRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/tempat.PembimbingLapangan"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    }
+                }
             }
         }
     },
@@ -6170,6 +6505,172 @@
                     }
                 },
                 "username": {
+                    "type": "string"
+                }
+            }
+        },
+        "dashboard.DashboardStatsResponse": {
+            "type": "object",
+            "properties": {
+                "periode_aktif": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dashboard.PeriodeRingkas"
+                    }
+                },
+                "ringkasan_kegiatan": {
+                    "$ref": "#/definitions/dashboard.RingkasanKegiatan"
+                },
+                "ringkasan_nilai": {
+                    "$ref": "#/definitions/dashboard.RingkasanNilai"
+                },
+                "ringkasan_pengguna": {
+                    "$ref": "#/definitions/dashboard.RingkasanPengguna"
+                },
+                "ringkasan_program": {
+                    "$ref": "#/definitions/dashboard.RingkasanProgram"
+                },
+                "ringkasan_status": {
+                    "$ref": "#/definitions/dashboard.RingkasanStatus"
+                },
+                "ringkasan_tempat": {
+                    "$ref": "#/definitions/dashboard.RingkasanTempat"
+                },
+                "user_context": {
+                    "$ref": "#/definitions/dashboard.UserContextStats"
+                }
+            }
+        },
+        "dashboard.PeriodeRingkas": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer"
+                },
+                "jenis_program": {
+                    "type": "string"
+                },
+                "nama": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "tahun_semester": {
+                    "type": "string"
+                }
+            }
+        },
+        "dashboard.RingkasanKegiatan": {
+            "type": "object",
+            "properties": {
+                "total_dokumen": {
+                    "type": "integer"
+                },
+                "total_jurnal_harian": {
+                    "type": "integer"
+                },
+                "total_logbook_bimbingan": {
+                    "type": "integer"
+                },
+                "total_pengumuman": {
+                    "type": "integer"
+                },
+                "total_spd": {
+                    "type": "integer"
+                }
+            }
+        },
+        "dashboard.RingkasanNilai": {
+            "type": "object",
+            "properties": {
+                "total_belum_dinilai": {
+                    "type": "integer"
+                },
+                "total_sudah_dinilai": {
+                    "type": "integer"
+                }
+            }
+        },
+        "dashboard.RingkasanPengguna": {
+            "type": "object",
+            "properties": {
+                "total_admin": {
+                    "type": "integer"
+                },
+                "total_dosen": {
+                    "type": "integer"
+                },
+                "total_mahasiswa": {
+                    "type": "integer"
+                },
+                "total_pegawai": {
+                    "type": "integer"
+                },
+                "total_pembimbing_lapangan": {
+                    "type": "integer"
+                }
+            }
+        },
+        "dashboard.RingkasanProgram": {
+            "type": "object",
+            "properties": {
+                "total_asistensi_mengajar": {
+                    "type": "integer"
+                },
+                "total_kkn": {
+                    "type": "integer"
+                },
+                "total_magang": {
+                    "type": "integer"
+                },
+                "total_pendaftaran": {
+                    "type": "integer"
+                }
+            }
+        },
+        "dashboard.RingkasanStatus": {
+            "type": "object",
+            "properties": {
+                "total_berjalan": {
+                    "type": "integer"
+                },
+                "total_diajukan": {
+                    "type": "integer"
+                },
+                "total_ditolak": {
+                    "type": "integer"
+                },
+                "total_selesai": {
+                    "type": "integer"
+                }
+            }
+        },
+        "dashboard.RingkasanTempat": {
+            "type": "object",
+            "properties": {
+                "total_desa_kkn": {
+                    "type": "integer"
+                },
+                "total_mitra_magang": {
+                    "type": "integer"
+                },
+                "total_sekolah_am": {
+                    "type": "integer"
+                },
+                "total_tempat_program": {
+                    "type": "integer"
+                }
+            }
+        },
+        "dashboard.UserContextStats": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "type": "object",
+                    "additionalProperties": true
+                },
+                "primary_role": {
                     "type": "string"
                 }
             }
@@ -6493,6 +6994,35 @@
             "properties": {
                 "id_pembimbing_lapangan": {
                     "type": "integer"
+                }
+            }
+        },
+        "logaktivitas.LogAktivitasResponse": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "string"
+                },
+                "agent_browser": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "id_user": {
+                    "type": "integer"
+                },
+                "ip_user": {
+                    "type": "string"
+                },
+                "nama_user": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "boolean"
                 }
             }
         },
@@ -7444,6 +7974,26 @@
                 }
             }
         },
+        "tempat.CreatePembimbingRequest": {
+            "type": "object",
+            "required": [
+                "nama"
+            ],
+            "properties": {
+                "jabatan": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "kontak": {
+                    "type": "string",
+                    "maxLength": 50
+                },
+                "nama": {
+                    "type": "string",
+                    "maxLength": 100
+                }
+            }
+        },
         "tempat.CreateTempatRequest": {
             "type": "object",
             "required": [
@@ -7454,6 +8004,10 @@
             "properties": {
                 "alamat": {
                     "type": "string"
+                },
+                "jabatan_mentor": {
+                    "type": "string",
+                    "maxLength": 100
                 },
                 "jenis_program": {
                     "type": "string",
@@ -7467,6 +8021,10 @@
                     "type": "string",
                     "maxLength": 50
                 },
+                "kontak_mentor": {
+                    "type": "string",
+                    "maxLength": 50
+                },
                 "kota": {
                     "type": "string",
                     "maxLength": 100
@@ -7474,6 +8032,11 @@
                 "nama": {
                     "type": "string",
                     "maxLength": 150
+                },
+                "nama_mentor": {
+                    "description": "Opsional: jika mahasiswa atau admin langsung mendaftarkan mentor magang bersamaan",
+                    "type": "string",
+                    "maxLength": 100
                 }
             }
         },
@@ -7523,6 +8086,9 @@
                 },
                 "kota": {
                     "type": "string"
+                },
+                "mentor": {
+                    "$ref": "#/definitions/tempat.PembimbingLapangan"
                 },
                 "nama": {
                     "type": "string"

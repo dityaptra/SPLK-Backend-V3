@@ -25,6 +25,8 @@ type Repository interface {
 	AssignRole(ctx context.Context, db database.DBTX, userID int, roleName string) error
 	GetUserRoles(ctx context.Context, db database.DBTX, userID int) ([]string, error)
 	DeleteTokensByUserID(ctx context.Context, db database.DBTX, userID int) error
+	CheckUserHasRelatedData(ctx context.Context, db database.DBTX, userID int) (bool, string, error)
+	DeleteUser(ctx context.Context, db database.DBTX, id int) error
 
 	// Mahasiswa
 	CreateMahasiswa(ctx context.Context, db database.DBTX, m *MahasiswaProfile) error
@@ -772,4 +774,147 @@ func (r *PostgresRepository) CheckTempatProgram(ctx context.Context, db database
 		return false, "", err
 	}
 	return true, jenis, nil
+}
+
+func (r *PostgresRepository) CheckUserHasRelatedData(ctx context.Context, db database.DBTX, userID int) (bool, string, error) {
+	// 1. Cek riwayat pendaftaran program sebagai mahasiswa
+	var hasPesertaMhs bool
+	err := db.QueryRow(ctx, `
+		SELECT EXISTS(
+			SELECT 1 FROM peserta_program pp
+			JOIN mahasiswa m ON pp.id_mahasiswa = m.id
+			WHERE m.id_user = $1
+		)
+	`, userID).Scan(&hasPesertaMhs)
+	if err != nil {
+		return false, "", fmt.Errorf("cek riwayat peserta mhs: %w", err)
+	}
+	if hasPesertaMhs {
+		return true, "mahasiswa memiliki riwayat pendaftaran program di sistem", nil
+	}
+
+	// 2. Cek riwayat bimbingan/penguji dosen
+	var hasPesertaDosen bool
+	err = db.QueryRow(ctx, `
+		SELECT EXISTS(
+			SELECT 1 FROM peserta_program pp
+			JOIN dosen d ON (pp.id_dosen_pembimbing = d.id OR pp.id_dosen_penguji = d.id)
+			WHERE d.id_user = $1
+		)
+	`, userID).Scan(&hasPesertaDosen)
+	if err != nil {
+		return false, "", fmt.Errorf("cek riwayat dosen: %w", err)
+	}
+	if hasPesertaDosen {
+		return true, "dosen memiliki riwayat penugasan bimbingan atau pengujian mahasiswa", nil
+	}
+
+	// 3. Cek riwayat pembimbing lapangan
+	var hasPesertaPL bool
+	err = db.QueryRow(ctx, `
+		SELECT EXISTS(
+			SELECT 1 FROM peserta_program pp
+			JOIN pembimbing_lapangan pl ON pp.id_pembimbing_lapangan = pl.id
+			WHERE pl.id_user = $1
+		)
+	`, userID).Scan(&hasPesertaPL)
+	if err != nil {
+		return false, "", fmt.Errorf("cek riwayat pembimbing lapangan: %w", err)
+	}
+	if hasPesertaPL {
+		return true, "pembimbing lapangan memiliki riwayat penugasan bimbingan mahasiswa", nil
+	}
+
+	// 4. Cek penilaian yang pernah diberikan
+	var hasPenilaian bool
+	err = db.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM penilaian WHERE id_penilai = $1)`, userID).Scan(&hasPenilaian)
+	if err != nil {
+		return false, "", fmt.Errorf("cek riwayat penilaian: %w", err)
+	}
+	if hasPenilaian {
+		return true, "pengguna memiliki riwayat penilaian peserta", nil
+	}
+
+	// 5. Cek dokumen yang diunggah / diverifikasi
+	var hasDokumen bool
+	err = db.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM dokumen WHERE diunggah_oleh = $1 OR verified_by = $1)`, userID).Scan(&hasDokumen)
+	if err != nil {
+		return false, "", fmt.Errorf("cek riwayat dokumen: %w", err)
+	}
+	if hasDokumen {
+		return true, "pengguna memiliki riwayat unggahan atau verifikasi dokumen", nil
+	}
+
+	// 6. Cek pengumuman yang dibuat
+	var hasPengumuman bool
+	err = db.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM pengumuman WHERE dibuat_oleh = $1)`, userID).Scan(&hasPengumuman)
+	if err != nil {
+		return false, "", fmt.Errorf("cek riwayat pengumuman: %w", err)
+	}
+	if hasPengumuman {
+		return true, "pengguna memiliki riwayat pembuatan pengumuman", nil
+	}
+
+	// 7. Cek periode yang dibuat oleh pegawai
+	var hasPeriode bool
+	err = db.QueryRow(ctx, `
+		SELECT EXISTS(
+			SELECT 1 FROM periode p
+			JOIN pegawai peg ON p.dibuat_oleh = peg.id
+			WHERE peg.id_user = $1
+		)
+	`, userID).Scan(&hasPeriode)
+	if err != nil {
+		return false, "", fmt.Errorf("cek riwayat periode: %w", err)
+	}
+	if hasPeriode {
+		return true, "pegawai memiliki riwayat pembuatan periode program", nil
+	}
+
+	return false, "", nil
+}
+
+func (r *PostgresRepository) DeleteUser(ctx context.Context, db database.DBTX, id int) error {
+	// 1. Hapus token login & sesi
+	if _, err := db.Exec(ctx, `DELETE FROM tokens WHERE id_user = $1`, id); err != nil {
+		return fmt.Errorf("hapus tokens: %w", err)
+	}
+
+	// 2. Hapus relasi role pengguna
+	if _, err := db.Exec(ctx, `DELETE FROM user_roles WHERE id_user = $1`, id); err != nil {
+		return fmt.Errorf("hapus user_roles: %w", err)
+	}
+
+	// 3. Hapus log aktivitas pengguna
+	if _, err := db.Exec(ctx, `DELETE FROM log_aktivitas WHERE id_user = $1`, id); err != nil {
+		return fmt.Errorf("hapus log_aktivitas: %w", err)
+	}
+
+	// 4. Hapus profil entitas turunan
+	if _, err := db.Exec(ctx, `DELETE FROM mahasiswa WHERE id_user = $1`, id); err != nil {
+		return fmt.Errorf("hapus mahasiswa: %w", err)
+	}
+	if _, err := db.Exec(ctx, `DELETE FROM dosen WHERE id_user = $1`, id); err != nil {
+		return fmt.Errorf("hapus dosen: %w", err)
+	}
+	if _, err := db.Exec(ctx, `DELETE FROM pegawai WHERE id_user = $1`, id); err != nil {
+		return fmt.Errorf("hapus pegawai: %w", err)
+	}
+	if _, err := db.Exec(ctx, `DELETE FROM admin WHERE id_user = $1`, id); err != nil {
+		return fmt.Errorf("hapus admin: %w", err)
+	}
+	if _, err := db.Exec(ctx, `UPDATE pembimbing_lapangan SET id_user = NULL WHERE id_user = $1`, id); err != nil {
+		return fmt.Errorf("detach pembimbing_lapangan: %w", err)
+	}
+
+	// 5. Hapus akun pengguna utama
+	cmd, err := db.Exec(ctx, `DELETE FROM users WHERE id = $1`, id)
+	if err != nil {
+		return fmt.Errorf("hapus users: %w", err)
+	}
+	if cmd.RowsAffected() == 0 {
+		return pgx.ErrNoRows
+	}
+
+	return nil
 }

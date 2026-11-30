@@ -40,4 +40,5 @@ func RegisterAdminRoutes(adminGroup *gin.RouterGroup, h *Handler) {
 	adminGroup.GET("/users/:id", h.GetUserByID)
 	adminGroup.PATCH("/users/:id/status", h.SetUserStatus)
 	adminGroup.POST("/users/:id/reset-password", h.ResetPassword)
+	adminGroup.DELETE("/users/:id", h.DeleteUser)
 }

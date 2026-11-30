@@ -208,6 +208,114 @@ definitions:
       username:
         type: string
     type: object
+  dashboard.DashboardStatsResponse:
+    properties:
+      periode_aktif:
+        items:
+          $ref: '#/definitions/dashboard.PeriodeRingkas'
+        type: array
+      ringkasan_kegiatan:
+        $ref: '#/definitions/dashboard.RingkasanKegiatan'
+      ringkasan_nilai:
+        $ref: '#/definitions/dashboard.RingkasanNilai'
+      ringkasan_pengguna:
+        $ref: '#/definitions/dashboard.RingkasanPengguna'
+      ringkasan_program:
+        $ref: '#/definitions/dashboard.RingkasanProgram'
+      ringkasan_status:
+        $ref: '#/definitions/dashboard.RingkasanStatus'
+      ringkasan_tempat:
+        $ref: '#/definitions/dashboard.RingkasanTempat'
+      user_context:
+        $ref: '#/definitions/dashboard.UserContextStats'
+    type: object
+  dashboard.PeriodeRingkas:
+    properties:
+      id:
+        type: integer
+      jenis_program:
+        type: string
+      nama:
+        type: string
+      status:
+        type: string
+      tahun_semester:
+        type: string
+    type: object
+  dashboard.RingkasanKegiatan:
+    properties:
+      total_dokumen:
+        type: integer
+      total_jurnal_harian:
+        type: integer
+      total_logbook_bimbingan:
+        type: integer
+      total_pengumuman:
+        type: integer
+      total_spd:
+        type: integer
+    type: object
+  dashboard.RingkasanNilai:
+    properties:
+      total_belum_dinilai:
+        type: integer
+      total_sudah_dinilai:
+        type: integer
+    type: object
+  dashboard.RingkasanPengguna:
+    properties:
+      total_admin:
+        type: integer
+      total_dosen:
+        type: integer
+      total_mahasiswa:
+        type: integer
+      total_pegawai:
+        type: integer
+      total_pembimbing_lapangan:
+        type: integer
+    type: object
+  dashboard.RingkasanProgram:
+    properties:
+      total_asistensi_mengajar:
+        type: integer
+      total_kkn:
+        type: integer
+      total_magang:
+        type: integer
+      total_pendaftaran:
+        type: integer
+    type: object
+  dashboard.RingkasanStatus:
+    properties:
+      total_berjalan:
+        type: integer
+      total_diajukan:
+        type: integer
+      total_ditolak:
+        type: integer
+      total_selesai:
+        type: integer
+    type: object
+  dashboard.RingkasanTempat:
+    properties:
+      total_desa_kkn:
+        type: integer
+      total_mitra_magang:
+        type: integer
+      total_sekolah_am:
+        type: integer
+      total_tempat_program:
+        type: integer
+    type: object
+  dashboard.UserContextStats:
+    properties:
+      data:
+        additionalProperties: true
+        type: object
+      primary_role:
+        type: string
+    type: object
   dokumen.DokumenResponse:
     properties:
       diunggah_oleh:
@@ -422,6 +530,25 @@ definitions:
         type: integer
     required:
     - id_pembimbing_lapangan
+    type: object
+  logaktivitas.LogAktivitasResponse:
+    properties:
+      action:
+        type: string
+      agent_browser:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: integer
+      id_user:
+        type: integer
+      ip_user:
+        type: string
+      nama_user:
+        type: string
+      status:
+        type: boolean
     type: object
   logbook.CreateLogbookRequest:
     properties:
@@ -1059,9 +1186,26 @@ definitions:
     - tanggal_kembali
     - tujuan
     type: object
+  tempat.CreatePembimbingRequest:
+    properties:
+      jabatan:
+        maxLength: 100
+        type: string
+      kontak:
+        maxLength: 50
+        type: string
+      nama:
+        maxLength: 100
+        type: string
+    required:
+    - nama
+    type: object
   tempat.CreateTempatRequest:
     properties:
       alamat:
+        type: string
+      jabatan_mentor:
+        maxLength: 100
         type: string
       jenis_program:
         enum:
@@ -1072,11 +1216,19 @@ definitions:
       kontak:
         maxLength: 50
         type: string
+      kontak_mentor:
+        maxLength: 50
+        type: string
       kota:
         maxLength: 100
         type: string
       nama:
         maxLength: 150
+        type: string
+      nama_mentor:
+        description: 'Opsional: jika mahasiswa atau admin langsung mendaftarkan mentor
+          magang bersamaan'
+        maxLength: 100
         type: string
     required:
     - alamat
@@ -1114,6 +1266,8 @@ definitions:
         type: string
       kota:
         type: string
+      mentor:
+        $ref: '#/definitions/tempat.PembimbingLapangan'
       nama:
         type: string
     type: object
@@ -3466,6 +3620,50 @@ paths:
       tags:
       - User
   /admin/users/{id}:
+    delete:
+      description: Menghapus akun pengguna dan profil terkait secara permanen jika
+        pengguna belum memiliki riwayat data aktif di sistem (pendaftaran, penilaian,
+        dll). Admin tidak dapat menghapus akunnya sendiri.
+      parameters:
+      - description: ID User
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+      security:
+      - BearerAuth: []
+      summary: Hapus akun pengguna (Admin)
+      tags:
+      - User
     get:
       parameters:
       - description: ID User
@@ -3747,6 +3945,26 @@ paths:
       summary: Rotasi refresh token
       tags:
       - Auth
+  /dashboard/stats:
+    get:
+      description: Mengembalikan ringkasan statistik sistem beserta metrik personal
+        sesuai aktor yang sedang login.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dashboard.DashboardStatsResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+      security:
+      - BearerAuth: []
+      summary: Ambil data statistik agregat dashboard
+      tags:
+      - Dashboard
   /dokumen/{id}:
     delete:
       parameters:
@@ -3967,6 +4185,115 @@ paths:
       summary: Unggah dokumen kelompok KKN (proker kelompok)
       tags:
       - Dokumen
+  /log-aktivitas:
+    get:
+      description: Mengambil riwayat audit log aktivitas dengan filter dan paginasi.
+        Admin dan Pegawai dapat melihat seluruh log sistem; pengguna lain hanya melihat
+        log miliknya sendiri.
+      parameters:
+      - description: Filter berdasarkan ID User (khusus Admin/Pegawai)
+        in: query
+        name: id_user
+        type: integer
+      - description: 'Filter berdasarkan jenis aksi (contoh: login, logout, aktifkan_periode)'
+        in: query
+        name: action
+        type: string
+      - description: Filter berdasarkan status keberhasilan (true = berhasil, false
+          = gagal)
+        in: query
+        name: status
+        type: boolean
+      - description: Pencarian nama user, action, atau IP address
+        in: query
+        name: search
+        type: string
+      - description: 'Tanggal awal (format: YYYY-MM-DD)'
+        in: query
+        name: start_date
+        type: string
+      - description: 'Tanggal akhir (format: YYYY-MM-DD)'
+        in: query
+        name: end_date
+        type: string
+      - description: 'Nomor halaman (default: 1)'
+        in: query
+        name: page
+        type: integer
+      - description: 'Jumlah data per halaman (default: 20, max: 100)'
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.ListResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/logaktivitas.LogAktivitasResponse'
+                  type: array
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+      security:
+      - BearerAuth: []
+      summary: Ambil daftar log aktivitas sistem
+      tags:
+      - Log Aktivitas
+  /log-aktivitas/{id}:
+    get:
+      description: Mengambil satu entri audit log aktivitas spesifik. Pengguna biasa
+        hanya dapat mengakses log miliknya.
+      parameters:
+      - description: ID Log Aktivitas
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/logaktivitas.LogAktivitasResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+      security:
+      - BearerAuth: []
+      summary: Ambil detail log aktivitas berdasarkan ID
+      tags:
+      - Log Aktivitas
   /pendaftaran:
     get:
       parameters:
@@ -5216,6 +5543,49 @@ paths:
       security:
       - BearerAuth: []
       summary: Daftar pembimbing lapangan pada suatu tempat
+      tags:
+      - Tempat Program
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID Tempat Program
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Data pembimbing lapangan
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/tempat.CreatePembimbingRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/tempat.PembimbingLapangan'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+      security:
+      - BearerAuth: []
+      summary: Tambah pembimbing lapangan / mentor ke tempat pelaksanaan program
       tags:
       - Tempat Program
 securityDefinitions:

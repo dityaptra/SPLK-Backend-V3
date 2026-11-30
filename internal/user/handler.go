@@ -5,6 +5,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"splk-backend/internal/middleware"
 	"splk-backend/internal/platform/httpx"
 )
 
@@ -686,4 +687,39 @@ func (h *Handler) ResetPassword(c *gin.Context) {
 		return
 	}
 	httpx.OK(c, gin.H{"message": "password user berhasil di-reset"})
+}
+
+// DeleteUser godoc
+// @Summary Hapus akun pengguna (Admin)
+// @Description Menghapus akun pengguna dan profil terkait secara permanen jika pengguna belum memiliki riwayat data aktif di sistem (pendaftaran, penilaian, dll). Admin tidak dapat menghapus akunnya sendiri.
+// @Tags User
+// @Security BearerAuth
+// @Produce json
+// @Param id path int true "ID User"
+// @Success 200 {object} map[string]string
+// @Failure 400 {object} httpx.AppError
+// @Failure 401 {object} httpx.AppError
+// @Failure 403 {object} httpx.AppError
+// @Failure 404 {object} httpx.AppError
+// @Failure 409 {object} httpx.AppError
+// @Router /admin/users/{id} [delete]
+func (h *Handler) DeleteUser(c *gin.Context) {
+	actor, ok := middleware.ActorFrom(c)
+	if !ok {
+		httpx.WriteError(c, httpx.Unauthorized("UNAUTHORIZED", "autentikasi diperlukan"))
+		return
+	}
+
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil || id <= 0 {
+		httpx.WriteError(c, httpx.BadRequest("ID_TIDAK_VALID", "parameter id harus angka positif"))
+		return
+	}
+
+	if err := h.svc.DeleteUser(c.Request.Context(), actor, id); err != nil {
+		httpx.WriteError(c, err)
+		return
+	}
+
+	httpx.OK(c, gin.H{"message": "akun pengguna berhasil dihapus permanen"})
 }

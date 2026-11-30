@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"splk-backend/internal/database"
+	"splk-backend/internal/middleware"
 	"splk-backend/internal/platform/httpx"
 	"splk-backend/internal/user"
 )
@@ -34,6 +35,7 @@ type mockUserRepo struct {
 
 	existingProdiIDs map[int]bool
 	tempatProgramMap map[int]string // tempatID -> jenisProgram
+	userRelatedData  map[int]string // userID -> reason
 }
 
 func newMockUserRepo() *mockUserRepo {
@@ -52,6 +54,7 @@ func newMockUserRepo() *mockUserRepo {
 		pembimbingByID:   make(map[int]*user.PembimbingLapanganDetail),
 		existingProdiIDs: make(map[int]bool),
 		tempatProgramMap: make(map[int]string),
+		userRelatedData:  make(map[int]string),
 	}
 }
 
@@ -111,6 +114,16 @@ func (m *mockUserRepo) GetUserRoles(ctx context.Context, db database.DBTX, userI
 }
 
 func (m *mockUserRepo) DeleteTokensByUserID(ctx context.Context, db database.DBTX, userID int) error {
+	return nil
+}
+
+func (m *mockUserRepo) CheckUserHasRelatedData(ctx context.Context, db database.DBTX, userID int) (bool, string, error) {
+	reason, ok := m.userRelatedData[userID]
+	return ok, reason, nil
+}
+
+func (m *mockUserRepo) DeleteUser(ctx context.Context, db database.DBTX, id int) error {
+	delete(m.usersByID, id)
 	return nil
 }
 
@@ -459,5 +472,59 @@ func TestUserService_Validations(t *testing.T) {
 		var appErr *httpx.AppError
 		assert.ErrorAs(t, err, &appErr)
 		assert.Equal(t, 404, appErr.HTTPStatus)
+	})
+
+	t.Run("DeleteUser - Sukses", func(t *testing.T) {
+		repo := newMockUserRepo()
+		svc := user.NewService(repo, nil)
+		uID, _ := repo.CreateUser(ctx, nil, "user_del", "del@example.com", "hash")
+		actor := middleware.Actor{UserID: 999, Roles: []string{"admin"}}
+
+		err := svc.DeleteUser(ctx, actor, uID)
+		require.NoError(t, err)
+
+		u, _ := repo.FindUserByID(ctx, nil, uID)
+		assert.Nil(t, u)
+	})
+
+	t.Run("DeleteUser - Cannot Delete Self", func(t *testing.T) {
+		repo := newMockUserRepo()
+		svc := user.NewService(repo, nil)
+		actor := middleware.Actor{UserID: 1, Roles: []string{"admin"}}
+
+		err := svc.DeleteUser(ctx, actor, 1)
+		require.Error(t, err)
+		var appErr *httpx.AppError
+		assert.ErrorAs(t, err, &appErr)
+		assert.Equal(t, 400, appErr.HTTPStatus)
+		assert.Equal(t, "TIDAK_DAPAT_HAPUS_DIRI_SENDIRI", appErr.Code)
+	})
+
+	t.Run("DeleteUser - Not Found", func(t *testing.T) {
+		repo := newMockUserRepo()
+		svc := user.NewService(repo, nil)
+		actor := middleware.Actor{UserID: 1, Roles: []string{"admin"}}
+
+		err := svc.DeleteUser(ctx, actor, 9999)
+		require.Error(t, err)
+		var appErr *httpx.AppError
+		assert.ErrorAs(t, err, &appErr)
+		assert.Equal(t, 404, appErr.HTTPStatus)
+		assert.Equal(t, "USER_TIDAK_DITEMUKAN", appErr.Code)
+	})
+
+	t.Run("DeleteUser - Conflict Has Related Data", func(t *testing.T) {
+		repo := newMockUserRepo()
+		svc := user.NewService(repo, nil)
+		uID, _ := repo.CreateUser(ctx, nil, "user_active", "active@example.com", "hash")
+		repo.userRelatedData[uID] = "mahasiswa memiliki riwayat pendaftaran program di sistem"
+		actor := middleware.Actor{UserID: 999, Roles: []string{"admin"}}
+
+		err := svc.DeleteUser(ctx, actor, uID)
+		require.Error(t, err)
+		var appErr *httpx.AppError
+		assert.ErrorAs(t, err, &appErr)
+		assert.Equal(t, 409, appErr.HTTPStatus)
+		assert.Equal(t, "DATA_TERKAIT", appErr.Code)
 	})
 }

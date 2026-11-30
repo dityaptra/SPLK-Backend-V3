@@ -1,0 +1,1829 @@
+{
+  "info": {
+    "_postman_id": "splk-simplified-collection",
+    "name": "SPLK - Koleksi Sederhana (Ringkas & Terpisah)",
+    "description": "Koleksi Postman sederhana, ringan, dan cepat di-load. Berisi 16 endpoint umum esensial di tingkat terluar (termasuk Auth, Logout, Dashboard Stats, Log Aktivitas, dan Hapus User) serta folder khusus yang terpisah rapi untuk Magang MBKM, Asistensi Mengajar, dan KKN.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. Login Universal (Admin / Mhs / Dosen / Mitra)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var res = pm.response.json();",
+              "if (res.data && res.data.token) {",
+              "    pm.collectionVariables.set(\"token\", res.data.token);",
+              "    pm.collectionVariables.set(\"refresh_token\", res.data.refresh_token);",
+              "    var roles = (res.data.user && res.data.user.roles) ? res.data.user.roles : [];",
+              "    if (roles.includes(\"admin\")) pm.collectionVariables.set(\"token_admin\", res.data.token);",
+              "    if (roles.includes(\"mahasiswa\")) pm.collectionVariables.set(\"token_mhs\", res.data.token);",
+              "    if (roles.includes(\"dosen\")) pm.collectionVariables.set(\"token_dosen\", res.data.token);",
+              "    if (roles.includes(\"pembimbing_lapangan\")) pm.collectionVariables.set(\"token_lapangan\", res.data.token);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/auth/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "description": "Login universal. Ganti username di body (contoh: admin, mahasiswa1, dosen1, mentor1). Token otomatis tersimpan di {{token}} dan token sesuai peran.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"AdminPass123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02. Cek Profil Saya (/auth/me)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/auth/me",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "me"
+          ]
+        },
+        "description": "Melihat profil pengguna, peranan (roles), dan data spesifik dari user yang sedang login."
+      },
+      "response": []
+    },
+    {
+      "name": "03. Statistik Ringkasan Dashboard (/dashboard/stats)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var res = pm.response.json();",
+              "pm.test(\"Format response valid\", function () {",
+              "    pm.expect(res.data).to.have.property(\"ringkasan_pengguna\");",
+              "    pm.expect(res.data).to.have.property(\"ringkasan_program\");",
+              "    pm.expect(res.data).to.have.property(\"ringkasan_status\");",
+              "    pm.expect(res.data).to.have.property(\"ringkasan_tempat\");",
+              "    pm.expect(res.data).to.have.property(\"ringkasan_kegiatan\");",
+              "    pm.expect(res.data).to.have.property(\"ringkasan_nilai\");",
+              "    pm.expect(res.data).to.have.property(\"user_context\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/dashboard/stats",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "dashboard",
+            "stats"
+          ]
+        },
+        "description": "Mengambil data ringkasan statistik agregat sistem (total pengguna, distribusi program, status pendaftaran, tempat program aktif, kegiatan logbook/jurnal, rekap nilai) beserta metrik personal sesuai role pengguna yang sedang login (Admin, Mahasiswa, Dosen, Pegawai, atau Pembimbing Lapangan)."
+      },
+      "response": []
+    },
+    {
+      "name": "04. Refresh Access Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var res = pm.response.json();",
+              "if (res.data && res.data.token) {",
+              "    pm.collectionVariables.set(\"token\", res.data.token);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/auth/refresh",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "refresh"
+          ]
+        },
+        "description": "Memperbarui access token yang kadaluwarsa dengan refresh token aktif.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05. Logout Pengguna",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 204 No Content (Berhasil Logout)\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "pm.collectionVariables.set(\"token\", \"\");",
+              "pm.collectionVariables.set(\"refresh_token\", \"\");"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/auth/logout",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "logout"
+          ]
+        },
+        "description": "Mencabut refresh token dan mengakhiri sesi login pengguna.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06. Get Daftar Periode Program",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var res = pm.response.json();",
+              "if (res.data && res.data.length > 0) {",
+              "    pm.collectionVariables.set(\"id_periode\", res.data[0].id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/periode?page=1&per_page=10",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "periode?page=1&per_page=10"
+          ]
+        },
+        "description": "Mengambil daftar periode program yang tersedia. Mahasiswa otomatis hanya melihat yang berstatus aktif."
+      },
+      "response": []
+    },
+    {
+      "name": "07. Buat Periode Baru (Admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var res = pm.response.json();",
+              "if (res.data && res.data.id) {",
+              "    pm.collectionVariables.set(\"id_periode\", res.data.id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_admin}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/periode",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "admin",
+            "periode"
+          ]
+        },
+        "description": "Membuat periode program baru (status: draft).",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nama\": \"Magang MBKM Ganjil 2026/2027\",\n  \"jenis_program\": \"magang\",\n  \"tahun_semester\": \"2026/2027 Ganjil\",\n  \"tanggal_mulai\": \"2026-09-01\",\n  \"tanggal_selesai\": \"2026-12-31\",\n  \"tanggal_buka_daftar\": \"2026-08-01\",\n  \"tanggal_tutup_daftar\": \"2026-08-25\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08. Aktifkan Periode Program (Admin)",
+      "event": [],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_admin}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/periode/{{id_periode}}/aktifkan",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "admin",
+            "periode",
+            "{{id_periode}}",
+            "aktifkan"
+          ]
+        },
+        "description": "Mengubah status periode menjadi 'aktif' sehingga pendaftaran dibuka."
+      },
+      "response": []
+    },
+    {
+      "name": "09. Get Daftar Tempat Program (Mitra/Sekolah/Desa)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var res = pm.response.json();",
+              "if (res.data && res.data.length > 0) {",
+              "    pm.collectionVariables.set(\"id_tempat\", res.data[0].id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/tempat-program?page=1&per_page=10",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "tempat-program?page=1&per_page=10"
+          ]
+        },
+        "description": "Mengambil daftar tempat program yang terdaftar di sistem."
+      },
+      "response": []
+    },
+    {
+      "name": "10. Mahasiswa Mengisi Jurnal Harian",
+      "event": [],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_mhs}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/jurnal",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "jurnal"
+          ]
+        },
+        "description": "Mahasiswa mengisi jurnal kegiatan harian pada status pendaftaran 'berjalan'.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id_peserta_program\": 1,\n  \"tanggal\": \"2026-09-02\",\n  \"kegiatan\": \"Mempelajari codebase backend SPLK dan konfigurasi environment Docker.\",\n  \"kendala\": \"Tidak ada kendala.\",\n  \"rencana_berikutnya\": \"Mulai mengerjakan perbaikan endpoint.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "11. Dosen Mengisi Logbook Bimbingan",
+      "event": [],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_dosen}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/logbook",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "logbook"
+          ]
+        },
+        "description": "Dosen pembimbing mencatat aktivitas bimbingan mahasiswa.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id_peserta_program\": 1,\n  \"tanggal\": \"2026-09-05\",\n  \"catatan\": \"Bimbingan progres minggu pertama: mahasiswa aktif dan menyelesaikan tugas tepat waktu.\",\n  \"kendala\": \"Perlu pembiasaan dengan alur git flow.\",\n  \"rekomendasi\": \"Lanjutkan koordinasi intensif dengan pembimbing lapangan.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "12. Get Daftar Pengumuman",
+      "event": [],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/pengumuman",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "pengumuman"
+          ]
+        },
+        "description": "Melihat pengumuman yang sesuai dengan peran user atau pengumuman umum."
+      },
+      "response": []
+    },
+    {
+      "name": "13. Get Daftar Surat Perjalanan Dinas (SPD)",
+      "event": [],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/spd",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "spd"
+          ]
+        },
+        "description": "Melihat riwayat Surat Perjalanan Dinas dosen atau mahasiswa."
+      },
+      "response": []
+    },
+    {
+      "name": "14. Get Riwayat Log Aktivitas Sistem",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var res = pm.response.json();",
+              "if (res.data && res.data.length > 0) {",
+              "    pm.collectionVariables.set(\"id_log_aktivitas\", res.data[0].id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/log-aktivitas?page=1&limit=20",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "log-aktivitas"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "20"
+            },
+            {
+              "key": "action",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "search",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "status",
+              "value": "true",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Melihat audit log aktivitas sistem secara transparan. Admin dan Pegawai dapat melihat riwayat semua pengguna; mahasiswa, dosen, dan pembimbing lapangan melihat log miliknya sendiri."
+      },
+      "response": []
+    },
+    {
+      "name": "15. Get Detail Log Aktivitas",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/log-aktivitas/{{id_log_aktivitas}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "log-aktivitas",
+            "{{id_log_aktivitas}}"
+          ]
+        },
+        "description": "Melihat rincian satu audit log aktivitas berdasarkan ID."
+      },
+      "response": []
+    },
+    {
+      "name": "16. Hapus Akun Pengguna (Admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status 200 OK (Akun Terhapus) atau 409 (Data Terkait)\", function () {",
+              "    pm.expect([200, 409]).to.include(pm.response.code);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_admin}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/users/{{id_user_hapus}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "admin",
+            "users",
+            "{{id_user_hapus}}"
+          ]
+        },
+        "description": "Menghapus akun pengguna dan profil terkait secara permanen jika pengguna belum memiliki riwayat data aktif di sistem (pendaftaran, penilaian, dll). Admin tidak dapat menghapus akunnya sendiri."
+      },
+      "response": []
+    },
+    {
+      "name": "📁 Modul Khusus Magang MBKM",
+      "description": "Alur pengujian terpadu khusus program Magang MBKM: dari pendaftaran, tempat mandiri, upload MoU & Surat Ijin Ortu, transisi otomatis, penilaian 60-40, hingga verifikasi kelulusan penguji.",
+      "item": [
+        {
+          "name": "1.1 Mahasiswa Tambah Tempat Magang Mandiri & Mentor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 201 Created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "var res = pm.response.json();",
+                  "if (res.data && res.data.id) {",
+                  "    pm.collectionVariables.set(\"id_tempat_magang\", res.data.id);",
+                  "    pm.collectionVariables.set(\"id_tempat\", res.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_mhs}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tempat-program",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tempat-program"
+              ]
+            },
+            "description": "Fitur Mahasiswa mendaftarkan tempat magang mandiri baru beserta calon mentor lapangannya secara langsung.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"PT Inovasi Teknologi Mandiri\",\n  \"jenis_program\": \"magang\",\n  \"alamat\": \"Jl. Teuku Umar Barat No. 88 Denpasar\",\n  \"kota\": \"Denpasar\",\n  \"provinsi\": \"Bali\",\n  \"kontak\": \"081999888777\",\n  \"email\": \"hrd@inovasitek.co.id\",\n  \"website\": \"https://inovasitek.co.id\",\n  \"nama_mentor\": \"I Made Sujana, M.Kom.\",\n  \"jabatan_mentor\": \"Lead Software Engineer\",\n  \"kontak_mentor\": \"081987654321\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.2 Mahasiswa Mendaftar ke Periode Magang",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (res.data && res.data.id) {",
+                  "    pm.collectionVariables.set(\"id_pendaftaran\", res.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_mhs}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran"
+              ]
+            },
+            "description": "Mahasiswa mendaftar ke periode Magang yang sedang aktif.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_periode\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.3 Mahasiswa Memilih Penempatan Magang Mandiri",
+          "event": [],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_mhs}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}/penempatan-magang",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}",
+                "penempatan-magang"
+              ]
+            },
+            "description": "Mahasiswa memilih tempat magang mandiri yang telah didaftarkan sebelumnya.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_tempat_program\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.4 Mahasiswa Unggah Dokumen MoU Magang",
+          "event": [],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_mhs}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}/dokumen",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}",
+                "dokumen"
+              ]
+            },
+            "description": "Mahasiswa mengunggah berkas MoU kerja sama magang (PDF, maks 10MB).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "jenis",
+                  "value": "mou",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.5 Mahasiswa Unggah Dokumen Surat Ijin Orang Tua",
+          "event": [],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_mhs}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}/dokumen",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}",
+                "dokumen"
+              ]
+            },
+            "description": "Mahasiswa mengunggah dokumen Surat Ijin Orang Tua (wajib untuk kesiapan magang).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "jenis",
+                  "value": "surat_ijin_ortu",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.6 Pegawai / Admin Menetapkan Dosen Pembimbing Magang",
+          "event": [],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}/dosen-pembimbing",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}",
+                "dosen-pembimbing"
+              ]
+            },
+            "description": "Admin atau Pegawai Kejur menetapkan Dosen Pembimbing untuk mahasiswa magang.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_dosen_pembimbing\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.7 Cek Kesiapan: Verifikasi Transisi Otomatis ke Status 'berjalan'",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "pm.test(\"Status Pendaftaran Otomatis Berjalan\", function () {",
+                  "    pm.expect(res.data.status).to.eql(\"berjalan\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_mhs}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}"
+              ]
+            },
+            "description": "Sistem otomatis memvalidasi kelengkapan syarat dan mengalihkan status ke 'berjalan'."
+          },
+          "response": []
+        },
+        {
+          "name": "1.8 Penilai 1: Dosen Pembimbing Beri Nilai Magang (Bobot 60%)",
+          "event": [],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_dosen}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}/penilaian",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}",
+                "penilaian"
+              ]
+            },
+            "description": "Dosen pembimbing menginput nilai magang sesuai rubrik bimbingan.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_instrumen\": 1,\n  \"nilai\": 88,\n  \"catatan\": \"Kinerja dan laporan magang sangat komprehensif.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.9 Penilai 2: Mentor Industri Beri Nilai Magang (Bobot 40%)",
+          "event": [],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_lapangan}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}/penilaian",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}",
+                "penilaian"
+              ]
+            },
+            "description": "Mentor lapangan/industri menginput nilai kinerja lapangan.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_instrumen\": 2,\n  \"nilai\": 92,\n  \"catatan\": \"Mahasiswa beradaptasi dengan sangat cepat di lingkungan industri.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.10 Dosen Penguji Verifikasi Kelulusan (Radio: Lulus / Tidak Lulus)",
+          "event": [],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_dosen}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}/verifikasi-penguji",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}",
+                "verifikasi-penguji"
+              ]
+            },
+            "description": "Dosen penguji mengisi form verifikasi kelulusan magang: memilih status (Lulus / Tidak Lulus) dan catatan kelulusan (Gambar 4).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status_kelulusan\": \"Lulus\",\n  \"catatan\": \"Mahasiswa telah lulus seminar hasil magang dengan predikat sangat memuaskan.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.11 Mahasiswa Melihat Rekapitulasi Nilai Akhir & Grade Huruf",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "pm.test(\"Nilai Akhir dan Grade Terhitung\", function () {",
+                  "    pm.expect(res.data.nilai_akhir).to.be.above(0);",
+                  "    pm.expect(res.data.grade).to.not.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_mhs}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}/nilai",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}",
+                "nilai"
+              ]
+            },
+            "description": "Mahasiswa melihat rekapitulasi nilai akhir magang (60% Pembimbing + 40% Mentor) dan status kelulusan penguji."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📁 Modul Khusus Asistensi Mengajar (AM)",
+      "description": "Alur pengujian khusus program Asistensi Mengajar di sekolah mitra.",
+      "item": [
+        {
+          "name": "2.1 Mahasiswa Mendaftar ke Periode AM",
+          "event": [],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_mhs}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran"
+              ]
+            },
+            "description": "Mahasiswa mendaftar ke program Asistensi Mengajar.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_periode\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.2 Admin Memetakan Penempatan Sekolah & Guru Pamong",
+          "event": [],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/pendaftaran/{{id_pendaftaran}}/penempatan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "pendaftaran",
+                "{{id_pendaftaran}}",
+                "penempatan"
+              ]
+            },
+            "description": "Admin menetapkan sekolah penempatan dan guru pamong bagi mahasiswa AM.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_tempat_program\": 2,\n  \"id_pembimbing_lapangan\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.3 Admin Menetapkan Dosen Pembimbing & Penguji AM (Aturan BR-07)",
+          "event": [],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}/dosen-pembimbing",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}",
+                "dosen-pembimbing"
+              ]
+            },
+            "description": "Penetapan dosen pembimbing dan penguji (pada AM wajib dosen yang berbeda sesuai BR-07).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_dosen_pembimbing\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.4 Mahasiswa Mengunggah Dokumen Program Kerja (Proker) AM",
+          "event": [],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_mhs}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}/dokumen",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}",
+                "dokumen"
+              ]
+            },
+            "description": "Mahasiswa mengunggah rencana program kerja mengajar di sekolah.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "jenis",
+                  "value": "proposal",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.5 Cek Kesiapan AM: Transisi Otomatis ke Status 'berjalan'",
+          "event": [],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_mhs}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}"
+              ]
+            },
+            "description": "Verifikasi otomatis transisi status ke 'berjalan' setelah sekolah, pamong, dosen, dan proker lengkap."
+          },
+          "response": []
+        },
+        {
+          "name": "2.6 Penilaian Paralel 3 Penilai AM (Pembimbing, Penguji, Guru Pamong)",
+          "event": [],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_dosen}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}/penilaian",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}",
+                "penilaian"
+              ]
+            },
+            "description": "Penilaian kinerja mengajar mahasiswa oleh dosen dan guru pamong.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_instrumen\": 3,\n  \"nilai\": 90,\n  \"catatan\": \"Kinerja praktik mengajar sangat baik.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "2.7 Mahasiswa Cek Nilai Akhir & Grade AM",
+          "event": [],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_mhs}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}/nilai",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}",
+                "nilai"
+              ]
+            },
+            "description": "Melihat kalkulasi bobot tertimbang nilai akhir dan grade kelulusan AM."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📁 Modul Khusus KKN",
+      "description": "Alur pengujian khusus program KKN: pembentukan kelompok, ketua & anggota, proker kelompok, dan penilaian kades.",
+      "item": [
+        {
+          "name": "3.1 Mahasiswa Mendaftar ke Periode KKN",
+          "event": [],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_mhs}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran"
+              ]
+            },
+            "description": "Mahasiswa mendaftar ke program KKN.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_periode\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.2 Admin Membuat Kelompok KKN & Menetapkan Ketua",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var res = pm.response.json();",
+                  "if (res.data && res.data.id) {",
+                  "    pm.collectionVariables.set(\"id_kelompok_kkn\", res.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/kkn/kelompok",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "kkn",
+                "kelompok"
+              ]
+            },
+            "description": "Admin membentuk kelompok KKN pada desa tertentu dan menetapkan mahasiswa ketua kelompok.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_periode\": 3,\n  \"id_tempat_program\": 3,\n  \"nama\": \"Kelompok 01 Desa Pengabdian\",\n  \"id_ketua_peserta\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.3 Admin Menambahkan Anggota ke Kelompok KKN",
+          "event": [],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/kkn/kelompok/{{id_kelompok_kkn}}/anggota",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "kkn",
+                "kelompok",
+                "{{id_kelompok_kkn}}",
+                "anggota"
+              ]
+            },
+            "description": "Admin menambahkan mahasiswa peserta ke kelompok KKN.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_peserta_program\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.4 Admin Menetapkan Dosen Pembimbing & Kepala Desa",
+          "event": [],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/kkn/kelompok/{{id_kelompok_kkn}}/pembimbing",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "kkn",
+                "kelompok",
+                "{{id_kelompok_kkn}}",
+                "pembimbing"
+              ]
+            },
+            "description": "Menetapkan dosen pembimbing lapangan dan kepala desa mitra untuk kelompok KKN.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_dosen_pembimbing\": 1,\n  \"id_kepala_desa\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.5 Mahasiswa Mengunggah Dokumen Proker Kelompok KKN",
+          "event": [],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_mhs}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/kkn/kelompok/{{id_kelompok_kkn}}/dokumen",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kkn",
+                "kelompok",
+                "{{id_kelompok_kkn}}",
+                "dokumen"
+              ]
+            },
+            "description": "Unggah program kerja kolektif yang otomatis memenuhi syarat kesiapan seluruh anggota kelompok.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.6 Cek Kesiapan KKN: Transisi Otomatis Seluruh Anggota ke 'berjalan'",
+          "event": [],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_mhs}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}"
+              ]
+            },
+            "description": "Verifikasi otomatis transisi ke status 'berjalan' untuk seluruh anggota kelompok KKN."
+          },
+          "response": []
+        },
+        {
+          "name": "3.7 Penilaian Paralel 3 Penilai KKN (Pembimbing, Penguji, Kades)",
+          "event": [],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_dosen}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}/penilaian",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}",
+                "penilaian"
+              ]
+            },
+            "description": "Penilaian kinerja pengabdian mahasiswa oleh dosen pembimbing, penguji, dan kepala desa.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_instrumen\": 4,\n  \"nilai\": 95,\n  \"catatan\": \"Kontribusi dan dampak program pengabdian sangat nyata di masyarakat desa.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "3.8 Mahasiswa Cek Nilai Akhir & Grade KKN",
+          "event": [],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_mhs}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}/nilai",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}",
+                "nilai"
+              ]
+            },
+            "description": "Melihat rekap nilai akhir dan grade kelulusan program KKN."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_admin",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_mhs",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_dosen",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_lapangan",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "id_periode",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "id_tempat",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "id_pendaftaran",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "id_dokumen",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "id_jurnal",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "id_logbook",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "id_kelompok_kkn",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "id_log_aktivitas",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "id_user_hapus",
+      "value": "99",
+      "type": "string"
+    }
+  ]
+}

@@ -52,3 +52,8 @@ desktop.ini
 !**/README.md
 !**/readme.md
 
+# Abaikan dokumen docx dan folder scripts
+*.docx
+**/*.docx
+scripts/
+
