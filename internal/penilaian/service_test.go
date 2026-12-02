@@ -597,6 +597,12 @@ func TestPenilaian_BusinessRules(t *testing.T) {
 		assert.Equal(t, "2115051001", resGet.NIM)
 		assert.Equal(t, "Mahasiswa Test", resGet.NamaMahasiswa)
 		assert.True(t, resGet.CanVerify)
+
+		// PIC/Pegawai juga diizinkan melihat dan memverifikasi kelulusan
+		actorPIC := middleware.Actor{UserID: 305, Roles: []string{"pegawai"}}
+		resPIC, err := svc.GetVerifikasiPenguji(ctx, actorPIC, pesertaID)
+		require.NoError(t, err)
+		assert.True(t, resPIC.CanVerify)
 	})
 }
 

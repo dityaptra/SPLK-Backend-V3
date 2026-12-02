@@ -4,6 +4,7 @@ package main
 import (
 	"context"
 	"errors"
+	"flag"
 	"fmt"
 	"log/slog"
 	"os"
@@ -16,6 +17,9 @@ import (
 )
 
 func main() {
+	adminOnly := flag.Bool("admin-only", false, "Hanya buat akun admin awal tanpa data contoh 18 tabel")
+	flag.Parse()
+
 	cfg, err := config.Load()
 	if err != nil {
 		slog.Error("gagal memuat konfigurasi", "error", err)
@@ -66,8 +70,8 @@ func main() {
 			}
 
 			insertUserQuery := `
-				INSERT INTO users (username, email, password_hash, is_active)
-				VALUES ($1, $2, $3, true)
+				INSERT INTO users (username, email, password_hash, is_active, account_type)
+				VALUES ($1, $2, $3, true, 'admin_utama')
 				RETURNING id
 			`
 			err = tx.QueryRow(ctx, insertUserQuery, username, email, passwordHash).Scan(&userID)
@@ -76,6 +80,9 @@ func main() {
 			}
 			slog.Info("user admin berhasil dibuat", "user_id", userID, "username", username)
 		} else {
+			if _, err := tx.Exec(ctx, `UPDATE users SET account_type = 'admin_utama' WHERE id = $1 AND account_type IS NULL`, userID); err != nil {
+				return fmt.Errorf("update account_type admin: %w", err)
+			}
 			slog.Info("user admin sudah ada, memastikan role dan profil", "user_id", userID, "username", username)
 		}
 
@@ -98,6 +105,12 @@ func main() {
 		`
 		if _, err := tx.Exec(ctx, insertAdminQuery, userID, adminName); err != nil {
 			return fmt.Errorf("insert profil admin: %w", err)
+		}
+
+		if !*adminOnly {
+			if err := seedSampleData(ctx, tx); err != nil {
+				return fmt.Errorf("seed data contoh: %w", err)
+			}
 		}
 
 		return nil

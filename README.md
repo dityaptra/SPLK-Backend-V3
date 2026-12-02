@@ -136,16 +136,23 @@ migrate -path migrations -database "postgres://splk:ganti_password_ini@localhost
 ```
 
 ### Menjalankan Database Seeder
-Seeder akan membuat akun admin awal jika belum ada:
-- **Username:** `admin`
-- **Password:** `AdminPass123!`
-- **Role:** `admin`
+Seeder akan mengisi akun admin utama sekaligus data awal contoh untuk **18 tabel** (Data Master, Pengguna, dan Operasional) secara idempoten:
+- **Admin Utama:** `admin` / `AdminPass123!` (`account_type: admin_utama`)
+- **Akun Demo (password: `Password123!`):**
+  - Operator Magang / KKN / AM: `op_magang`, `op_kkn`, `op_am`
+  - PIC Magang: `pic_magang`
+  - Dosen: `dosen1`, `dosen2`
+  - Mahasiswa: `mhs_magang1`, `mhs_magang2`, `mhs_am1`, `mhs_kkn1`
+  - Pembimbing Lapangan: `mentor1`, `gurupamong1`, `kades1`
 
 ```bash
-# Menjalankan seeder
+# Menjalankan seeder lengkap (admin + 18 tabel data awal)
 make seed
 # Atau langsung:
-go run cmd/seed/main.go
+go run ./cmd/seed
+
+# Hanya membuat akun admin awal (tanpa data contoh):
+go run ./cmd/seed -admin-only
 ```
 
 ---

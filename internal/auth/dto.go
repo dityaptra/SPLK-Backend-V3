@@ -10,10 +10,12 @@ type LoginRequest struct {
 
 // UserSummary adalah ringkasan informasi pengguna yang dikembalikan saat login.
 type UserSummary struct {
-	ID       int      `json:"id"`
-	Username string   `json:"username"`
-	Email    string   `json:"email"`
-	Roles    []string `json:"roles"`
+	ID              int      `json:"id"`
+	Username        string   `json:"username"`
+	Email           string   `json:"email"`
+	Roles           []string `json:"roles"`
+	AccountType     *string  `json:"account_type,omitempty"`
+	AssignedProgram *string  `json:"assigned_program,omitempty"`
 }
 
 // LoginResponse adalah DTO response untuk POST /auth/login.
@@ -58,9 +60,11 @@ type UserProfiles struct {
 
 // MeResponse adalah DTO response untuk GET /auth/me.
 type MeResponse struct {
-	UserID   int          `json:"user_id"`
-	Username string       `json:"username"`
-	Email    string       `json:"email"`
-	Roles    []string     `json:"roles"`
-	Profiles UserProfiles `json:"profiles"`
+	UserID          int          `json:"user_id"`
+	Username        string       `json:"username"`
+	Email           string       `json:"email"`
+	Roles           []string     `json:"roles"`
+	AccountType     *string      `json:"account_type,omitempty"`
+	AssignedProgram *string      `json:"assigned_program,omitempty"`
+	Profiles        UserProfiles `json:"profiles"`
 }

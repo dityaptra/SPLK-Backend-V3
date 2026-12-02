@@ -191,7 +191,9 @@ func (h *Handler) GetByID(c *gin.Context) {
 // @Produce json
 // @Param id_dosen query int false "Filter ID Dosen"
 // @Param id_peserta_program query int false "Filter ID Peserta Program"
-// @Param search query string false "Pencarian tujuan/nama dosen/nama mahasiswa"
+// @Param jenis_surat query string false "Filter jenis surat (spd, surat_pengantar, surat_penerimaan, surat_tugas, lainnya)"
+// @Param tahun_semester query string false "Filter tahun semester (misal: 2026/2027 Gasal)"
+// @Param search query string false "Pencarian tujuan/nomor surat/nama dosen/nama mahasiswa"
 // @Param page query int false "Nomor halaman (default: 1)"
 // @Param limit query int false "Jumlah data per halaman (default: 20)"
 // @Success 200 {object} httpx.ListResponse{data=[]SPDResponse}
@@ -211,6 +213,8 @@ func (h *Handler) List(c *gin.Context) {
 	filter := SPDFilter{
 		IDDosen:          idDosen,
 		IDPesertaProgram: idPeserta,
+		JenisSurat:       c.Query("jenis_surat"),
+		TahunSemester:    c.Query("tahun_semester"),
 		Search:           c.Query("search"),
 	}
 

@@ -14,8 +14,8 @@ bin/
 *.so
 *.dylib
 *.test
-api
-seed
+/api
+/seed
 
 # Test & coverage artifacts
 *.out

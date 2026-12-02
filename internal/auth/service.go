@@ -152,10 +152,12 @@ func (s *authService) Login(ctx context.Context, req LoginRequest, ip, userAgent
 		RefreshToken: rawRefreshToken,
 		ExpiresIn:    int(s.cfg.JWTAccessTTL.Seconds()),
 		User: UserSummary{
-			ID:       u.ID,
-			Username: u.Username,
-			Email:    u.Email,
-			Roles:    roles,
+			ID:              u.ID,
+			Username:        u.Username,
+			Email:           u.Email,
+			Roles:           roles,
+			AccountType:     u.AccountType,
+			AssignedProgram: u.AssignedProgram,
 		},
 	}, nil
 }
@@ -310,11 +312,13 @@ func (s *authService) GetMe(ctx context.Context, userID int) (*MeResponse, error
 	}
 
 	return &MeResponse{
-		UserID:   u.ID,
-		Username: u.Username,
-		Email:    u.Email,
-		Roles:    roles,
-		Profiles: profiles,
+		UserID:          u.ID,
+		Username:        u.Username,
+		Email:           u.Email,
+		Roles:           roles,
+		AccountType:     u.AccountType,
+		AssignedProgram: u.AssignedProgram,
+		Profiles:        profiles,
 	}, nil
 }
 

@@ -321,4 +321,38 @@ func TestAuthService(t *testing.T) {
 		assert.NotNil(t, me.Profiles.MahasiswaID)
 		assert.Equal(t, 101, *me.Profiles.MahasiswaID)
 	})
+
+	t.Run("Login dan GetMe Mengembalikan AccountType dan AssignedProgram", func(t *testing.T) {
+		svc, repo, _, _ := setupTestService()
+
+		passHash, _ := security.HashPassword("rahasia123")
+		accType := "operator"
+		prog := "magang"
+		opUser := &auth.User{
+			ID:              10,
+			Username:        "op_magang",
+			Email:           "op.magang@undiksha.ac.id",
+			PasswordHash:    passHash,
+			IsActive:        true,
+			AccountType:     &accType,
+			AssignedProgram: &prog,
+		}
+		repo.usersByUsername["op_magang"] = opUser
+		repo.usersByID[10] = opUser
+		repo.rolesByUserID[10] = []string{"admin"}
+
+		loginResp, err := svc.Login(ctx, auth.LoginRequest{Username: "op_magang", Password: "rahasia123"}, "127.0.0.1", "Test")
+		require.NoError(t, err)
+		require.NotNil(t, loginResp.User.AccountType)
+		require.NotNil(t, loginResp.User.AssignedProgram)
+		assert.Equal(t, "operator", *loginResp.User.AccountType)
+		assert.Equal(t, "magang", *loginResp.User.AssignedProgram)
+
+		meResp, err := svc.GetMe(ctx, 10)
+		require.NoError(t, err)
+		require.NotNil(t, meResp.AccountType)
+		require.NotNil(t, meResp.AssignedProgram)
+		assert.Equal(t, "operator", *meResp.AccountType)
+		assert.Equal(t, "magang", *meResp.AssignedProgram)
+	})
 }

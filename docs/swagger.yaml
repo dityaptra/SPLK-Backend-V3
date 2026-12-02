@@ -152,6 +152,10 @@ definitions:
     type: object
   auth.MeResponse:
     properties:
+      account_type:
+        type: string
+      assigned_program:
+        type: string
       email:
         type: string
       profiles:
@@ -197,6 +201,10 @@ definitions:
     type: object
   auth.UserSummary:
     properties:
+      account_type:
+        type: string
+      assigned_program:
+        type: string
       email:
         type: string
       id:
@@ -807,6 +815,43 @@ definitions:
       nama:
         type: string
     type: object
+  pengaturan.PengaturanResponse:
+    properties:
+      batas_input_jurnal:
+        type: string
+      has_password_email:
+        type: boolean
+      id:
+        type: integer
+      isi_pesan_email:
+        type: string
+      jenis_program:
+        type: string
+      updated_at:
+        type: string
+      updated_by:
+        type: integer
+      username_email:
+        type: string
+    type: object
+  pengaturan.UpdatePengaturanRequest:
+    properties:
+      batas_input_jurnal:
+        type: string
+      isi_pesan_email:
+        type: string
+      jenis_program:
+        type: string
+      password_email:
+        type: string
+      username_email:
+        maxLength: 150
+        type: string
+    required:
+    - batas_input_jurnal
+    - isi_pesan_email
+    - username_email
+    type: object
   pengumuman.CreatePengumumanRequest:
     properties:
       isi:
@@ -1181,14 +1226,28 @@ definitions:
         type: integer
       id_peserta_program:
         type: integer
+      jenis_surat:
+        description: 'default: spd'
+        type: string
+      nomor_surat:
+        maxLength: 100
+        type: string
+      tahun_semester:
+        maxLength: 30
+        type: string
       tanggal_berangkat:
         description: 'Format: YYYY-MM-DD'
         type: string
       tanggal_kembali:
         description: 'Format: YYYY-MM-DD'
         type: string
+      tanggal_surat:
+        description: 'Format: YYYY-MM-DD'
+        type: string
       tujuan:
         maxLength: 150
+        type: string
+      uraian:
         type: string
     required:
     - id_dosen
@@ -1213,6 +1272,8 @@ definitions:
         type: integer
       jenis_program:
         type: string
+      jenis_surat:
+        type: string
       nama_dosen:
         type: string
       nama_mahasiswa:
@@ -1223,13 +1284,21 @@ definitions:
         type: string
       nip_dosen:
         type: string
+      nomor_surat:
+        type: string
+      tahun_semester:
+        type: string
       tanggal_berangkat:
         description: YYYY-MM-DD
         type: string
       tanggal_kembali:
         description: YYYY-MM-DD
         type: string
+      tanggal_surat:
+        type: string
       tujuan:
+        type: string
+      uraian:
         type: string
     type: object
   spd.UpdateSPDRequest:
@@ -1238,12 +1307,24 @@ definitions:
         type: integer
       id_peserta_program:
         type: integer
+      jenis_surat:
+        type: string
+      nomor_surat:
+        maxLength: 100
+        type: string
+      tahun_semester:
+        maxLength: 30
+        type: string
       tanggal_berangkat:
         type: string
       tanggal_kembali:
         type: string
+      tanggal_surat:
+        type: string
       tujuan:
         maxLength: 150
+        type: string
+      uraian:
         type: string
     required:
     - id_dosen
@@ -1365,6 +1446,10 @@ definitions:
     type: object
   user.AdminDetail:
     properties:
+      account_type:
+        type: string
+      assigned_program:
+        type: string
       email:
         type: string
       id:
@@ -1382,6 +1467,18 @@ definitions:
     type: object
   user.CreateAdminRequest:
     properties:
+      account_type:
+        enum:
+        - admin_utama
+        - operator
+        - pic
+        type: string
+      assigned_program:
+        enum:
+        - magang
+        - kkn
+        - am
+        type: string
       email:
         maxLength: 100
         type: string
@@ -1473,6 +1570,18 @@ definitions:
     type: object
   user.CreatePegawaiRequest:
     properties:
+      account_type:
+        enum:
+        - admin_utama
+        - operator
+        - pic
+        type: string
+      assigned_program:
+        enum:
+        - magang
+        - kkn
+        - am
+        type: string
       email:
         maxLength: 100
         type: string
@@ -1595,6 +1704,10 @@ definitions:
     type: object
   user.PegawaiDetail:
     properties:
+      account_type:
+        type: string
+      assigned_program:
+        type: string
       email:
         type: string
       gelar_belakang:
@@ -1757,6 +1870,10 @@ definitions:
     type: object
   user.UserListItem:
     properties:
+      account_type:
+        type: string
+      assigned_program:
+        type: string
       created_at:
         type: string
       email:
@@ -5227,6 +5344,153 @@ paths:
       summary: Simpan penentuan kelulusan oleh dosen penguji (Gambar 4)
       tags:
       - Penilaian
+  /pengaturan:
+    get:
+      description: Mengambil konfigurasi email notifikasi, template pesan, dan batas
+        input jurnal (default program=magang).
+      parameters:
+      - description: Jenis program (magang, kkn, asistensi_mengajar)
+        in: query
+        name: program
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/pengaturan.PengaturanResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+      security:
+      - BearerAuth: []
+      summary: Ambil pengaturan sistem
+      tags:
+      - Pengaturan
+    put:
+      consumes:
+      - application/json
+      description: Memperbarui username email SMTP, password email (opsional jika
+        tidak diubah), template pesan email, dan batas input jurnal.
+      parameters:
+      - description: 'Jenis program (default: magang)'
+        in: query
+        name: program
+        type: string
+      - description: Payload pengaturan sistem
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/pengaturan.UpdatePengaturanRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/pengaturan.PengaturanResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+      security:
+      - BearerAuth: []
+      summary: Perbarui pengaturan sistem
+      tags:
+      - Pengaturan
+  /pengaturan/magang:
+    get:
+      description: Mengambil konfigurasi sistem khusus program Magang.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/pengaturan.PengaturanResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+      security:
+      - BearerAuth: []
+      summary: Ambil pengaturan sistem Magang
+      tags:
+      - Pengaturan
+    put:
+      consumes:
+      - application/json
+      description: Memperbarui pengaturan sistem khusus program Magang.
+      parameters:
+      - description: Payload pengaturan sistem Magang
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/pengaturan.UpdatePengaturanRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/pengaturan.PengaturanResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+      security:
+      - BearerAuth: []
+      summary: Perbarui pengaturan sistem Magang
+      tags:
+      - Pengaturan
   /pengumuman:
     get:
       description: Pengguna melihat daftar pengumuman berstatus publish yang relevan
@@ -5449,7 +5713,16 @@ paths:
         in: query
         name: id_peserta_program
         type: integer
-      - description: Pencarian tujuan/nama dosen/nama mahasiswa
+      - description: Filter jenis surat (spd, surat_pengantar, surat_penerimaan, surat_tugas,
+          lainnya)
+        in: query
+        name: jenis_surat
+        type: string
+      - description: 'Filter tahun semester (misal: 2026/2027 Gasal)'
+        in: query
+        name: tahun_semester
+        type: string
+      - description: Pencarian tujuan/nomor surat/nama dosen/nama mahasiswa
         in: query
         name: search
         type: string

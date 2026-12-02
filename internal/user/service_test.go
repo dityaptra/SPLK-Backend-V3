@@ -88,6 +88,10 @@ func (m *mockUserRepo) SetUserStatus(ctx context.Context, db database.DBTX, id i
 	return nil
 }
 
+func (m *mockUserRepo) UpdateUserAccountAccess(ctx context.Context, db database.DBTX, id int, accountType, assignedProgram *string) error {
+	return nil
+}
+
 func (m *mockUserRepo) UpdatePassword(ctx context.Context, db database.DBTX, id int, passwordHash string) error {
 	u, ok := m.usersByID[id]
 	if !ok {

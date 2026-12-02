@@ -37,21 +37,34 @@ func NewRepository() Repository {
 
 func (r *repository) Create(ctx context.Context, db database.DBTX, s *SuratPerjalananDinas) error {
 	query := `
-		INSERT INTO surat_perjalanan_dinas (id_dosen, id_peserta_program, tujuan, tanggal_berangkat, tanggal_kembali, file_url, dibuat_oleh)
-		VALUES ($1, $2, $3, $4, $5, $6, $7)
+		INSERT INTO surat_perjalanan_dinas (
+			id_dosen, id_peserta_program, jenis_surat, nomor_surat, tahun_semester, uraian, tanggal_surat,
+			tujuan, tanggal_berangkat, tanggal_kembali, file_url, dibuat_oleh
+		)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
 		RETURNING id, created_at
 	`
-	return db.QueryRow(ctx, query, s.IDDosen, s.IDPesertaProgram, s.Tujuan, s.TanggalBerangkat, s.TanggalKembali, s.FileURL, s.DibuatOleh).
-		Scan(&s.ID, &s.CreatedAt)
+	return db.QueryRow(
+		ctx, query,
+		s.IDDosen, s.IDPesertaProgram, s.JenisSurat, s.NomorSurat, s.TahunSemester, s.Uraian, s.TanggalSurat,
+		s.Tujuan, s.TanggalBerangkat, s.TanggalKembali, s.FileURL, s.DibuatOleh,
+	).Scan(&s.ID, &s.CreatedAt)
 }
 
 func (r *repository) Update(ctx context.Context, db database.DBTX, s *SuratPerjalananDinas) error {
 	query := `
 		UPDATE surat_perjalanan_dinas
-		SET id_dosen = $1, id_peserta_program = $2, tujuan = $3, tanggal_berangkat = $4, tanggal_kembali = $5
-		WHERE id = $6
+		SET id_dosen = $1, id_peserta_program = $2, jenis_surat = $3, nomor_surat = $4,
+		    tahun_semester = $5, uraian = $6, tanggal_surat = $7,
+		    tujuan = $8, tanggal_berangkat = $9, tanggal_kembali = $10
+		WHERE id = $11
 	`
-	tag, err := db.Exec(ctx, query, s.IDDosen, s.IDPesertaProgram, s.Tujuan, s.TanggalBerangkat, s.TanggalKembali, s.ID)
+	tag, err := db.Exec(
+		ctx, query,
+		s.IDDosen, s.IDPesertaProgram, s.JenisSurat, s.NomorSurat,
+		s.TahunSemester, s.Uraian, s.TanggalSurat,
+		s.Tujuan, s.TanggalBerangkat, s.TanggalKembali, s.ID,
+	)
 	if err != nil {
 		return err
 	}
@@ -90,6 +103,7 @@ func (r *repository) FindByID(ctx context.Context, db database.DBTX, id int) (*S
 		SELECT 
 			s.id, s.id_dosen, d.nama AS nama_dosen, d.nip AS nip_dosen,
 			s.id_peserta_program, m.nama AS nama_mahasiswa, m.nim AS nim_mahasiswa, pp.jenis_program,
+			s.jenis_surat, s.nomor_surat, s.tahun_semester, s.uraian, s.tanggal_surat,
 			s.tujuan, s.tanggal_berangkat, s.tanggal_kembali, s.file_url,
 			s.dibuat_oleh, COALESCE(peg.nama, '') AS nama_pegawai, s.created_at
 		FROM surat_perjalanan_dinas s
@@ -109,6 +123,11 @@ func (r *repository) FindByID(ctx context.Context, db database.DBTX, id int) (*S
 		&d.NamaMahasiswa,
 		&d.NIMMahasiswa,
 		&d.JenisProgram,
+		&d.JenisSurat,
+		&d.NomorSurat,
+		&d.TahunSemester,
+		&d.Uraian,
+		&d.TanggalSurat,
 		&d.Tujuan,
 		&d.TanggalBerangkat,
 		&d.TanggalKembali,
@@ -143,8 +162,20 @@ func (r *repository) List(ctx context.Context, db database.DBTX, filter SPDFilte
 		argIdx++
 	}
 
+	if strings.TrimSpace(filter.JenisSurat) != "" {
+		conditions = append(conditions, fmt.Sprintf("s.jenis_surat = $%d", argIdx))
+		args = append(args, strings.TrimSpace(filter.JenisSurat))
+		argIdx++
+	}
+
+	if strings.TrimSpace(filter.TahunSemester) != "" {
+		conditions = append(conditions, fmt.Sprintf("s.tahun_semester = $%d", argIdx))
+		args = append(args, strings.TrimSpace(filter.TahunSemester))
+		argIdx++
+	}
+
 	if strings.TrimSpace(filter.Search) != "" {
-		conditions = append(conditions, fmt.Sprintf("(s.tujuan ILIKE '%%' || $%d || '%%' OR d.nama ILIKE '%%' || $%d || '%%' OR m.nama ILIKE '%%' || $%d || '%%')", argIdx, argIdx, argIdx))
+		conditions = append(conditions, fmt.Sprintf("(s.tujuan ILIKE '%%' || $%d || '%%' OR COALESCE(s.nomor_surat, '') ILIKE '%%' || $%d || '%%' OR d.nama ILIKE '%%' || $%d || '%%' OR m.nama ILIKE '%%' || $%d || '%%')", argIdx, argIdx, argIdx, argIdx))
 		args = append(args, strings.TrimSpace(filter.Search))
 		argIdx++
 	}
@@ -172,6 +203,7 @@ func (r *repository) List(ctx context.Context, db database.DBTX, filter SPDFilte
 		SELECT 
 			s.id, s.id_dosen, d.nama AS nama_dosen, d.nip AS nip_dosen,
 			s.id_peserta_program, m.nama AS nama_mahasiswa, m.nim AS nim_mahasiswa, pp.jenis_program,
+			s.jenis_surat, s.nomor_surat, s.tahun_semester, s.uraian, s.tanggal_surat,
 			s.tujuan, s.tanggal_berangkat, s.tanggal_kembali, s.file_url,
 			s.dibuat_oleh, COALESCE(peg.nama, '') AS nama_pegawai, s.created_at
 		FROM surat_perjalanan_dinas s
@@ -209,6 +241,11 @@ func (r *repository) List(ctx context.Context, db database.DBTX, filter SPDFilte
 			&item.NamaMahasiswa,
 			&item.NIMMahasiswa,
 			&item.JenisProgram,
+			&item.JenisSurat,
+			&item.NomorSurat,
+			&item.TahunSemester,
+			&item.Uraian,
+			&item.TanggalSurat,
 			&item.Tujuan,
 			&item.TanggalBerangkat,
 			&item.TanggalKembali,

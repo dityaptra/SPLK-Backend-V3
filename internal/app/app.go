@@ -22,6 +22,7 @@ import (
 	"splk-backend/internal/logbook"
 	"splk-backend/internal/middleware"
 	"splk-backend/internal/pendaftaran"
+	"splk-backend/internal/pengaturan"
 	"splk-backend/internal/pengumuman"
 	"splk-backend/internal/penilaian"
 	"splk-backend/internal/periode"
@@ -134,6 +135,9 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, logger *slog.Logger) *gin
 	logaktivitasRepo := logaktivitas.NewRepository()
 	logaktivitasSvc := logaktivitas.NewService(logaktivitasRepo, pool)
 	logaktivitasHandler := logaktivitas.NewHandler(logaktivitasSvc)
+	pengaturanRepo := pengaturan.NewRepository()
+	pengaturanSvc := pengaturan.NewService(pengaturanRepo, pool)
+	pengaturanHandler := pengaturan.NewHandler(pengaturanSvc)
 
 	// 7. Middleware Keamanan
 	authMiddleware := middleware.Auth(cfg.JWTSecret)
@@ -161,8 +165,13 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, logger *slog.Logger) *gin
 			periode.RegisterRoutes(adminGroup, nil, periodeHandler)
 			pendaftaran.RegisterRoutes(adminGroup, nil, pendaftaranHandler)
 			kkn.RegisterRoutes(adminGroup, nil, kknHandler)
-			penilaian.RegisterAdminRoutes(adminGroup, penilaianHandler)
 			pengumuman.RegisterRoutes(adminGroup, nil, pengumumanHandler)
+		}
+
+		// Rute Pengelola Penilaian /api/v1/admin (Admin Utama, Operator, & PIC/Pegawai)
+		adminOrPegawaiGroup := apiV1.Group("/admin", authMiddleware, pegawaiOrAdminMiddleware)
+		{
+			penilaian.RegisterAdminRoutes(adminOrPegawaiGroup, penilaianHandler)
 		}
 
 		// Rute Terautentikasi /api/v1/ (Akademik, Tempat, Periode, Pendaftaran, Dokumen, KKN, Jurnal, Logbook, & Penilaian)
@@ -181,6 +190,7 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, logger *slog.Logger) *gin
 			spd.RegisterRoutes(authGroupGeneral, spdHandler, pegawaiOrAdminMiddleware)
 			dashboard.RegisterRoutes(authGroupGeneral, dashboardHandler)
 			logaktivitas.RegisterRoutes(authGroupGeneral, logaktivitasHandler)
+			pengaturan.RegisterRoutes(authGroupGeneral, pengaturanHandler, pegawaiOrAdminMiddleware)
 		}
 	}
 

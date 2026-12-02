@@ -5496,6 +5496,252 @@ const docTemplate = `{
                 }
             }
         },
+        "/pengaturan": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mengambil konfigurasi email notifikasi, template pesan, dan batas input jurnal (default program=magang).",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pengaturan"
+                ],
+                "summary": "Ambil pengaturan sistem",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Jenis program (magang, kkn, asistensi_mengajar)",
+                        "name": "program",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/pengaturan.PengaturanResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Memperbarui username email SMTP, password email (opsional jika tidak diubah), template pesan email, dan batas input jurnal.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pengaturan"
+                ],
+                "summary": "Perbarui pengaturan sistem",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Jenis program (default: magang)",
+                        "name": "program",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Payload pengaturan sistem",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/pengaturan.UpdatePengaturanRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/pengaturan.PengaturanResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    }
+                }
+            }
+        },
+        "/pengaturan/magang": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mengambil konfigurasi sistem khusus program Magang.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pengaturan"
+                ],
+                "summary": "Ambil pengaturan sistem Magang",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/pengaturan.PengaturanResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Memperbarui pengaturan sistem khusus program Magang.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pengaturan"
+                ],
+                "summary": "Perbarui pengaturan sistem Magang",
+                "parameters": [
+                    {
+                        "description": "Payload pengaturan sistem Magang",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/pengaturan.UpdatePengaturanRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/pengaturan.PengaturanResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    }
+                }
+            }
+        },
         "/pengumuman": {
             "get": {
                 "security": [
@@ -5866,7 +6112,19 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "Pencarian tujuan/nama dosen/nama mahasiswa",
+                        "description": "Filter jenis surat (spd, surat_pengantar, surat_penerimaan, surat_tugas, lainnya)",
+                        "name": "jenis_surat",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter tahun semester (misal: 2026/2027 Gasal)",
+                        "name": "tahun_semester",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Pencarian tujuan/nomor surat/nama dosen/nama mahasiswa",
                         "name": "search",
                         "in": "query"
                     },
@@ -6764,6 +7022,12 @@ const docTemplate = `{
         "auth.MeResponse": {
             "type": "object",
             "properties": {
+                "account_type": {
+                    "type": "string"
+                },
+                "assigned_program": {
+                    "type": "string"
+                },
                 "email": {
                     "type": "string"
                 },
@@ -6833,6 +7097,12 @@ const docTemplate = `{
         "auth.UserSummary": {
             "type": "object",
             "properties": {
+                "account_type": {
+                    "type": "string"
+                },
+                "assigned_program": {
+                    "type": "string"
+                },
                 "email": {
                     "type": "string"
                 },
@@ -7757,6 +8027,61 @@ const docTemplate = `{
                 }
             }
         },
+        "pengaturan.PengaturanResponse": {
+            "type": "object",
+            "properties": {
+                "batas_input_jurnal": {
+                    "type": "string"
+                },
+                "has_password_email": {
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "isi_pesan_email": {
+                    "type": "string"
+                },
+                "jenis_program": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "updated_by": {
+                    "type": "integer"
+                },
+                "username_email": {
+                    "type": "string"
+                }
+            }
+        },
+        "pengaturan.UpdatePengaturanRequest": {
+            "type": "object",
+            "required": [
+                "batas_input_jurnal",
+                "isi_pesan_email",
+                "username_email"
+            ],
+            "properties": {
+                "batas_input_jurnal": {
+                    "type": "string"
+                },
+                "isi_pesan_email": {
+                    "type": "string"
+                },
+                "jenis_program": {
+                    "type": "string"
+                },
+                "password_email": {
+                    "type": "string"
+                },
+                "username_email": {
+                    "type": "string",
+                    "maxLength": 150
+                }
+            }
+        },
         "pengumuman.CreatePengumumanRequest": {
             "type": "object",
             "required": [
@@ -8320,6 +8645,18 @@ const docTemplate = `{
                 "id_peserta_program": {
                     "type": "integer"
                 },
+                "jenis_surat": {
+                    "description": "default: spd",
+                    "type": "string"
+                },
+                "nomor_surat": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "tahun_semester": {
+                    "type": "string",
+                    "maxLength": 30
+                },
                 "tanggal_berangkat": {
                     "description": "Format: YYYY-MM-DD",
                     "type": "string"
@@ -8328,9 +8665,16 @@ const docTemplate = `{
                     "description": "Format: YYYY-MM-DD",
                     "type": "string"
                 },
+                "tanggal_surat": {
+                    "description": "Format: YYYY-MM-DD",
+                    "type": "string"
+                },
                 "tujuan": {
                     "type": "string",
                     "maxLength": 150
+                },
+                "uraian": {
+                    "type": "string"
                 }
             }
         },
@@ -8358,6 +8702,9 @@ const docTemplate = `{
                 "jenis_program": {
                     "type": "string"
                 },
+                "jenis_surat": {
+                    "type": "string"
+                },
                 "nama_dosen": {
                     "type": "string"
                 },
@@ -8373,6 +8720,12 @@ const docTemplate = `{
                 "nip_dosen": {
                     "type": "string"
                 },
+                "nomor_surat": {
+                    "type": "string"
+                },
+                "tahun_semester": {
+                    "type": "string"
+                },
                 "tanggal_berangkat": {
                     "description": "YYYY-MM-DD",
                     "type": "string"
@@ -8381,7 +8734,13 @@ const docTemplate = `{
                     "description": "YYYY-MM-DD",
                     "type": "string"
                 },
+                "tanggal_surat": {
+                    "type": "string"
+                },
                 "tujuan": {
+                    "type": "string"
+                },
+                "uraian": {
                     "type": "string"
                 }
             }
@@ -8402,15 +8761,32 @@ const docTemplate = `{
                 "id_peserta_program": {
                     "type": "integer"
                 },
+                "jenis_surat": {
+                    "type": "string"
+                },
+                "nomor_surat": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "tahun_semester": {
+                    "type": "string",
+                    "maxLength": 30
+                },
                 "tanggal_berangkat": {
                     "type": "string"
                 },
                 "tanggal_kembali": {
                     "type": "string"
                 },
+                "tanggal_surat": {
+                    "type": "string"
+                },
                 "tujuan": {
                     "type": "string",
                     "maxLength": 150
+                },
+                "uraian": {
+                    "type": "string"
                 }
             }
         },
@@ -8574,6 +8950,12 @@ const docTemplate = `{
         "user.AdminDetail": {
             "type": "object",
             "properties": {
+                "account_type": {
+                    "type": "string"
+                },
+                "assigned_program": {
+                    "type": "string"
+                },
                 "email": {
                     "type": "string"
                 },
@@ -8606,6 +8988,22 @@ const docTemplate = `{
                 "username"
             ],
             "properties": {
+                "account_type": {
+                    "type": "string",
+                    "enum": [
+                        "admin_utama",
+                        "operator",
+                        "pic"
+                    ]
+                },
+                "assigned_program": {
+                    "type": "string",
+                    "enum": [
+                        "magang",
+                        "kkn",
+                        "am"
+                    ]
+                },
                 "email": {
                     "type": "string",
                     "maxLength": 100
@@ -8730,6 +9128,22 @@ const docTemplate = `{
                 "username"
             ],
             "properties": {
+                "account_type": {
+                    "type": "string",
+                    "enum": [
+                        "admin_utama",
+                        "operator",
+                        "pic"
+                    ]
+                },
+                "assigned_program": {
+                    "type": "string",
+                    "enum": [
+                        "magang",
+                        "kkn",
+                        "am"
+                    ]
+                },
                 "email": {
                     "type": "string",
                     "maxLength": 100
@@ -8894,6 +9308,12 @@ const docTemplate = `{
         "user.PegawaiDetail": {
             "type": "object",
             "properties": {
+                "account_type": {
+                    "type": "string"
+                },
+                "assigned_program": {
+                    "type": "string"
+                },
                 "email": {
                     "type": "string"
                 },
@@ -9127,6 +9547,12 @@ const docTemplate = `{
         "user.UserListItem": {
             "type": "object",
             "properties": {
+                "account_type": {
+                    "type": "string"
+                },
+                "assigned_program": {
+                    "type": "string"
+                },
                 "created_at": {
                     "type": "string"
                 },

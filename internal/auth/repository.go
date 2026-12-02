@@ -34,13 +34,13 @@ func NewRepository() Repository {
 // FindUserByUsername mencari akun pengguna berdasarkan username atau email.
 func (r *PostgresRepository) FindUserByUsername(ctx context.Context, db database.DBTX, identifier string) (*User, error) {
 	query := `
-		SELECT id, username, email, password_hash, is_active, created_at, updated_at
+		SELECT id, username, email, password_hash, is_active, account_type, assigned_program, created_at, updated_at
 		FROM users
 		WHERE username = $1 OR LOWER(email) = LOWER($1)
 	`
 	var u User
 	err := db.QueryRow(ctx, query, identifier).Scan(
-		&u.ID, &u.Username, &u.Email, &u.PasswordHash, &u.IsActive, &u.CreatedAt, &u.UpdatedAt,
+		&u.ID, &u.Username, &u.Email, &u.PasswordHash, &u.IsActive, &u.AccountType, &u.AssignedProgram, &u.CreatedAt, &u.UpdatedAt,
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -54,13 +54,13 @@ func (r *PostgresRepository) FindUserByUsername(ctx context.Context, db database
 // FindUserByID mencari akun pengguna berdasarkan ID.
 func (r *PostgresRepository) FindUserByID(ctx context.Context, db database.DBTX, id int) (*User, error) {
 	query := `
-		SELECT id, username, email, password_hash, is_active, created_at, updated_at
+		SELECT id, username, email, password_hash, is_active, account_type, assigned_program, created_at, updated_at
 		FROM users
 		WHERE id = $1
 	`
 	var u User
 	err := db.QueryRow(ctx, query, id).Scan(
-		&u.ID, &u.Username, &u.Email, &u.PasswordHash, &u.IsActive, &u.CreatedAt, &u.UpdatedAt,
+		&u.ID, &u.Username, &u.Email, &u.PasswordHash, &u.IsActive, &u.AccountType, &u.AssignedProgram, &u.CreatedAt, &u.UpdatedAt,
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {

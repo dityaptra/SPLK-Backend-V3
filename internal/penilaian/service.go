@@ -669,7 +669,7 @@ func (s *service) GetVerifikasiPenguji(ctx context.Context, actor middleware.Act
 		return nil, fmt.Errorf("ambil data kelulusan penguji: %w", err)
 	}
 
-	canVerify := (rel == pendaftaran.RelPenguji || actor.HasRole("admin"))
+	canVerify := (rel == pendaftaran.RelPenguji || actor.HasRole("admin", "pegawai"))
 
 	res := &VerifikasiPengujiResponse{
 		PendaftaranID:    idPendaftaran,
@@ -700,8 +700,8 @@ func (s *service) SubmitVerifikasiPenguji(ctx context.Context, actor middleware.
 		return nil, err
 	}
 
-	if rel != pendaftaran.RelPenguji && !actor.HasRole("admin") {
-		return nil, httpx.Forbidden("AKSES_DITOLAK", "hanya dosen penguji yang ditugaskan atau admin yang dapat memverifikasi kelulusan")
+	if rel != pendaftaran.RelPenguji && !actor.HasRole("admin", "pegawai") {
+		return nil, httpx.Forbidden("AKSES_DITOLAK", "hanya dosen penguji yang ditugaskan, admin, atau PIC/pegawai yang dapat memverifikasi kelulusan")
 	}
 
 	status := strings.TrimSpace(req.StatusKelulusan)

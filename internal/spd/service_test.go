@@ -54,6 +54,11 @@ func (m *mockSPDRepo) Create(ctx context.Context, db database.DBTX, s *spd.Surat
 		NamaMahasiswa:    "Mahasiswa Tester",
 		NIMMahasiswa:     "2215101001",
 		JenisProgram:     "magang",
+		JenisSurat:       s.JenisSurat,
+		NomorSurat:       s.NomorSurat,
+		TahunSemester:    s.TahunSemester,
+		Uraian:           s.Uraian,
+		TanggalSurat:     s.TanggalSurat,
 		Tujuan:           s.Tujuan,
 		TanggalBerangkat: s.TanggalBerangkat,
 		TanggalKembali:   s.TanggalKembali,
@@ -73,6 +78,11 @@ func (m *mockSPDRepo) Update(ctx context.Context, db database.DBTX, s *spd.Surat
 	}
 	existing.IDDosen = s.IDDosen
 	existing.IDPesertaProgram = s.IDPesertaProgram
+	existing.JenisSurat = s.JenisSurat
+	existing.NomorSurat = s.NomorSurat
+	existing.TahunSemester = s.TahunSemester
+	existing.Uraian = s.Uraian
+	existing.TanggalSurat = s.TanggalSurat
 	existing.Tujuan = s.Tujuan
 	existing.TanggalBerangkat = s.TanggalBerangkat
 	existing.TanggalKembali = s.TanggalKembali
@@ -336,5 +346,41 @@ func TestSPDService(t *testing.T) {
 
 		_, err = svc.GetSPDByID(ctx, actorPegawai, createdSPDID)
 		require.Error(t, err)
+	})
+
+	t.Run("CreateSPD dengan jenis_surat dan metadata surat magang", func(t *testing.T) {
+		noSurat := "015/UN48.16/KM/2026"
+		thnSem := "2026/2027 Gasal"
+		uraian := "Surat Pengantar Magang Mahasiswa ke PT Teknologi Nusantara Bali"
+		tglSurat := "2026-11-05"
+		res, err := svc.CreateSPD(ctx, actorPegawai, spd.CreateSPDRequest{
+			IDDosen:          200,
+			IDPesertaProgram: 500,
+			JenisSurat:       spd.JenisSuratPengantar,
+			NomorSurat:       &noSurat,
+			TahunSemester:    &thnSem,
+			Uraian:           &uraian,
+			TanggalSurat:     &tglSurat,
+			Tujuan:           "PT Teknologi Nusantara Bali",
+			TanggalBerangkat: "2026-11-10",
+			TanggalKembali:   "2026-11-12",
+		}, "127.0.0.1", "agent")
+		require.NoError(t, err)
+		assert.Equal(t, spd.JenisSuratPengantar, res.JenisSurat)
+		require.NotNil(t, res.NomorSurat)
+		assert.Equal(t, noSurat, *res.NomorSurat)
+
+		_, err = svc.CreateSPD(ctx, actorPegawai, spd.CreateSPDRequest{
+			IDDosen:          200,
+			IDPesertaProgram: 500,
+			JenisSurat:       "surat_tidak_dikenal",
+			Tujuan:           "PT Test",
+			TanggalBerangkat: "2026-11-10",
+			TanggalKembali:   "2026-11-12",
+		}, "127.0.0.1", "agent")
+		require.Error(t, err)
+		var appErr *httpx.AppError
+		require.ErrorAs(t, err, &appErr)
+		assert.Equal(t, "JENIS_SURAT_TIDAK_VALID", appErr.Code)
 	})
 }

@@ -76,14 +76,16 @@ type DosenDetail struct {
 // --- Request dan Response Pegawai ---
 
 type CreatePegawaiRequest struct {
-	Username      string  `json:"username" binding:"required,max=50"`
-	Email         string  `json:"email" binding:"required,email,max=100"`
-	Password      string  `json:"password" binding:"required,min=8"`
-	NIP           string  `json:"nip" binding:"required,max=30"`
-	Nama          string  `json:"nama" binding:"required,max=100"`
-	GelarDepan    *string `json:"gelar_depan,omitempty" binding:"omitempty,max=50"`
-	GelarBelakang *string `json:"gelar_belakang,omitempty" binding:"omitempty,max=50"`
-	Jabatan       string  `json:"jabatan" binding:"required,max=100"`
+	Username        string  `json:"username" binding:"required,max=50"`
+	Email           string  `json:"email" binding:"required,email,max=100"`
+	Password        string  `json:"password" binding:"required,min=8"`
+	NIP             string  `json:"nip" binding:"required,max=30"`
+	Nama            string  `json:"nama" binding:"required,max=100"`
+	GelarDepan      *string `json:"gelar_depan,omitempty" binding:"omitempty,max=50"`
+	GelarBelakang   *string `json:"gelar_belakang,omitempty" binding:"omitempty,max=50"`
+	Jabatan         string  `json:"jabatan" binding:"required,max=100"`
+	AccountType     *string `json:"account_type,omitempty" binding:"omitempty,oneof=admin_utama operator pic"`
+	AssignedProgram *string `json:"assigned_program,omitempty" binding:"omitempty,oneof=magang kkn am"`
 }
 
 type UpdatePegawaiRequest struct {
@@ -95,26 +97,30 @@ type UpdatePegawaiRequest struct {
 }
 
 type PegawaiDetail struct {
-	ID            int     `json:"id"`
-	UserID        int     `json:"id_user"`
-	Username      string  `json:"username"`
-	Email         string  `json:"email"`
-	IsActive      bool    `json:"is_active"`
-	NIP           string  `json:"nip"`
-	Nama          string  `json:"nama"`
-	GelarDepan    *string `json:"gelar_depan,omitempty"`
-	GelarBelakang *string `json:"gelar_belakang,omitempty"`
-	Jabatan       string  `json:"jabatan"`
+	ID              int     `json:"id"`
+	UserID          int     `json:"id_user"`
+	Username        string  `json:"username"`
+	Email           string  `json:"email"`
+	IsActive        bool    `json:"is_active"`
+	AccountType     *string `json:"account_type,omitempty"`
+	AssignedProgram *string `json:"assigned_program,omitempty"`
+	NIP             string  `json:"nip"`
+	Nama            string  `json:"nama"`
+	GelarDepan      *string `json:"gelar_depan,omitempty"`
+	GelarBelakang   *string `json:"gelar_belakang,omitempty"`
+	Jabatan         string  `json:"jabatan"`
 }
 
 // --- Request dan Response Admin ---
 
 type CreateAdminRequest struct {
-	Username string  `json:"username" binding:"required,max=50"`
-	Email    string  `json:"email" binding:"required,email,max=100"`
-	Password string  `json:"password" binding:"required,min=8"`
-	NIP      *string `json:"nip,omitempty" binding:"omitempty,max=30"`
-	Nama     string  `json:"nama" binding:"required,max=100"`
+	Username        string  `json:"username" binding:"required,max=50"`
+	Email           string  `json:"email" binding:"required,email,max=100"`
+	Password        string  `json:"password" binding:"required,min=8"`
+	NIP             *string `json:"nip,omitempty" binding:"omitempty,max=30"`
+	Nama            string  `json:"nama" binding:"required,max=100"`
+	AccountType     *string `json:"account_type,omitempty" binding:"omitempty,oneof=admin_utama operator pic"`
+	AssignedProgram *string `json:"assigned_program,omitempty" binding:"omitempty,oneof=magang kkn am"`
 }
 
 type UpdateAdminRequest struct {
@@ -123,13 +129,15 @@ type UpdateAdminRequest struct {
 }
 
 type AdminDetail struct {
-	ID       int     `json:"id"`
-	UserID   int     `json:"id_user"`
-	Username string  `json:"username"`
-	Email    string  `json:"email"`
-	IsActive bool    `json:"is_active"`
-	NIP      *string `json:"nip,omitempty"`
-	Nama     string  `json:"nama"`
+	ID              int     `json:"id"`
+	UserID          int     `json:"id_user"`
+	Username        string  `json:"username"`
+	Email           string  `json:"email"`
+	IsActive        bool    `json:"is_active"`
+	AccountType     *string `json:"account_type,omitempty"`
+	AssignedProgram *string `json:"assigned_program,omitempty"`
+	NIP             *string `json:"nip,omitempty"`
+	Nama            string  `json:"nama"`
 }
 
 // --- Request dan Response Pembimbing Lapangan ---
@@ -175,12 +183,14 @@ type UserFilter struct {
 }
 
 type UserListItem struct {
-	ID        int      `json:"id"`
-	Username  string   `json:"username"`
-	Email     string   `json:"email"`
-	IsActive  bool     `json:"is_active"`
-	Roles     []string `json:"roles"`
-	CreatedAt string   `json:"created_at"`
+	ID              int      `json:"id"`
+	Username        string   `json:"username"`
+	Email           string   `json:"email"`
+	IsActive        bool     `json:"is_active"`
+	AccountType     *string  `json:"account_type,omitempty"`
+	AssignedProgram *string  `json:"assigned_program,omitempty"`
+	Roles           []string `json:"roles"`
+	CreatedAt       string   `json:"created_at"`
 }
 
 type UpdateUserStatusRequest struct {

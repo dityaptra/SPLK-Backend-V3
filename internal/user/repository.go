@@ -20,6 +20,7 @@ type Repository interface {
 	FindUserByUsername(ctx context.Context, db database.DBTX, username string) (*UserRecord, error)
 	FindUserByEmail(ctx context.Context, db database.DBTX, email string) (*UserRecord, error)
 	SetUserStatus(ctx context.Context, db database.DBTX, id int, isActive bool) error
+	UpdateUserAccountAccess(ctx context.Context, db database.DBTX, id int, accountType, assignedProgram *string) error
 	UpdatePassword(ctx context.Context, db database.DBTX, id int, passwordHash string) error
 	ListUsers(ctx context.Context, db database.DBTX, filter UserFilter, p httpx.Pagination) ([]UserListItem, int64, error)
 	AssignRole(ctx context.Context, db database.DBTX, userID int, roleName string) error
@@ -98,6 +99,18 @@ func (r *PostgresRepository) CreateUser(ctx context.Context, db database.DBTX, u
 		return 0, fmt.Errorf("create user: %w", err)
 	}
 	return id, nil
+}
+
+func (r *PostgresRepository) UpdateUserAccountAccess(ctx context.Context, db database.DBTX, id int, accountType, assignedProgram *string) error {
+	query := `UPDATE users SET account_type = $1, assigned_program = $2, updated_at = NOW() WHERE id = $3`
+	cmd, err := db.Exec(ctx, query, accountType, assignedProgram, id)
+	if err != nil {
+		return fmt.Errorf("update user account access: %w", err)
+	}
+	if cmd.RowsAffected() == 0 {
+		return pgx.ErrNoRows
+	}
+	return nil
 }
 
 func (r *PostgresRepository) FindUserByID(ctx context.Context, db database.DBTX, id int) (*UserRecord, error) {
@@ -248,10 +261,10 @@ func (r *PostgresRepository) ListUsers(ctx context.Context, db database.DBTX, fi
 	}
 
 	dataQuery := fmt.Sprintf(`
-		SELECT u.id, u.username, u.email, u.is_active, u.created_at,
+		SELECT u.id, u.username, u.email, u.is_active, u.account_type, u.assigned_program, u.created_at,
 		       COALESCE(array_agg(ro.nama) FILTER (WHERE ro.nama IS NOT NULL), '{}') as roles
 		%s
-		GROUP BY u.id, u.username, u.email, u.is_active, u.created_at
+		GROUP BY u.id, u.username, u.email, u.is_active, u.account_type, u.assigned_program, u.created_at
 		ORDER BY u.id ASC
 		LIMIT $%d OFFSET $%d
 	`, baseQuery, argIdx, argIdx+1)
@@ -268,7 +281,7 @@ func (r *PostgresRepository) ListUsers(ctx context.Context, db database.DBTX, fi
 	for rows.Next() {
 		var item UserListItem
 		var createdAt any
-		if err := rows.Scan(&item.ID, &item.Username, &item.Email, &item.IsActive, &createdAt, &item.Roles); err != nil {
+		if err := rows.Scan(&item.ID, &item.Username, &item.Email, &item.IsActive, &item.AccountType, &item.AssignedProgram, &createdAt, &item.Roles); err != nil {
 			return nil, 0, fmt.Errorf("scan user item: %w", err)
 		}
 		item.CreatedAt = fmt.Sprintf("%v", createdAt)
@@ -495,16 +508,16 @@ func (r *PostgresRepository) CreatePegawai(ctx context.Context, db database.DBTX
 
 func (r *PostgresRepository) FindPegawaiByID(ctx context.Context, db database.DBTX, id int) (*PegawaiDetail, error) {
 	query := `
-		SELECT p.id, p.id_user, u.username, u.email, u.is_active, p.nip, p.nama,
-		       p.gelar_depan, p.gelar_belakang, p.jabatan
+		SELECT p.id, p.id_user, u.username, u.email, u.is_active, u.account_type, u.assigned_program,
+		       p.nip, p.nama, p.gelar_depan, p.gelar_belakang, p.jabatan
 		FROM pegawai p
 		JOIN users u ON p.id_user = u.id
 		WHERE p.id = $1
 	`
 	var dt PegawaiDetail
 	err := db.QueryRow(ctx, query, id).Scan(
-		&dt.ID, &dt.UserID, &dt.Username, &dt.Email, &dt.IsActive, &dt.NIP, &dt.Nama,
-		&dt.GelarDepan, &dt.GelarBelakang, &dt.Jabatan,
+		&dt.ID, &dt.UserID, &dt.Username, &dt.Email, &dt.IsActive, &dt.AccountType, &dt.AssignedProgram,
+		&dt.NIP, &dt.Nama, &dt.GelarDepan, &dt.GelarBelakang, &dt.Jabatan,
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -535,8 +548,8 @@ func (r *PostgresRepository) ListPegawai(ctx context.Context, db database.DBTX, 
 	}
 
 	query := `
-		SELECT p.id, p.id_user, u.username, u.email, u.is_active, p.nip, p.nama,
-		       p.gelar_depan, p.gelar_belakang, p.jabatan
+		SELECT p.id, p.id_user, u.username, u.email, u.is_active, u.account_type, u.assigned_program,
+		       p.nip, p.nama, p.gelar_depan, p.gelar_belakang, p.jabatan
 		FROM pegawai p
 		JOIN users u ON p.id_user = u.id
 		ORDER BY p.id ASC
@@ -552,8 +565,8 @@ func (r *PostgresRepository) ListPegawai(ctx context.Context, db database.DBTX, 
 	for rows.Next() {
 		var dt PegawaiDetail
 		if err := rows.Scan(
-			&dt.ID, &dt.UserID, &dt.Username, &dt.Email, &dt.IsActive, &dt.NIP, &dt.Nama,
-			&dt.GelarDepan, &dt.GelarBelakang, &dt.Jabatan,
+			&dt.ID, &dt.UserID, &dt.Username, &dt.Email, &dt.IsActive, &dt.AccountType, &dt.AssignedProgram,
+			&dt.NIP, &dt.Nama, &dt.GelarDepan, &dt.GelarBelakang, &dt.Jabatan,
 		); err != nil {
 			return nil, 0, err
 		}
@@ -594,13 +607,13 @@ func (r *PostgresRepository) CreateAdmin(ctx context.Context, db database.DBTX, 
 
 func (r *PostgresRepository) FindAdminByID(ctx context.Context, db database.DBTX, id int) (*AdminDetail, error) {
 	query := `
-		SELECT a.id, a.id_user, u.username, u.email, u.is_active, a.nip, a.nama
+		SELECT a.id, a.id_user, u.username, u.email, u.is_active, u.account_type, u.assigned_program, a.nip, a.nama
 		FROM admin a
 		JOIN users u ON a.id_user = u.id
 		WHERE a.id = $1
 	`
 	var dt AdminDetail
-	err := db.QueryRow(ctx, query, id).Scan(&dt.ID, &dt.UserID, &dt.Username, &dt.Email, &dt.IsActive, &dt.NIP, &dt.Nama)
+	err := db.QueryRow(ctx, query, id).Scan(&dt.ID, &dt.UserID, &dt.Username, &dt.Email, &dt.IsActive, &dt.AccountType, &dt.AssignedProgram, &dt.NIP, &dt.Nama)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, nil
@@ -630,7 +643,7 @@ func (r *PostgresRepository) ListAdmin(ctx context.Context, db database.DBTX, p 
 	}
 
 	query := `
-		SELECT a.id, a.id_user, u.username, u.email, u.is_active, a.nip, a.nama
+		SELECT a.id, a.id_user, u.username, u.email, u.is_active, u.account_type, u.assigned_program, a.nip, a.nama
 		FROM admin a
 		JOIN users u ON a.id_user = u.id
 		ORDER BY a.id ASC
@@ -645,7 +658,7 @@ func (r *PostgresRepository) ListAdmin(ctx context.Context, db database.DBTX, p 
 	var items []AdminDetail
 	for rows.Next() {
 		var dt AdminDetail
-		if err := rows.Scan(&dt.ID, &dt.UserID, &dt.Username, &dt.Email, &dt.IsActive, &dt.NIP, &dt.Nama); err != nil {
+		if err := rows.Scan(&dt.ID, &dt.UserID, &dt.Username, &dt.Email, &dt.IsActive, &dt.AccountType, &dt.AssignedProgram, &dt.NIP, &dt.Nama); err != nil {
 			return nil, 0, err
 		}
 		items = append(items, dt)

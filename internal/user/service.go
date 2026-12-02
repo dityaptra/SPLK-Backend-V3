@@ -319,6 +319,12 @@ func (s *userService) CreatePegawai(ctx context.Context, req CreatePegawaiReques
 			return err
 		}
 
+		if req.AccountType != nil || req.AssignedProgram != nil {
+			if err := s.repo.UpdateUserAccountAccess(ctx, tx, userID, req.AccountType, req.AssignedProgram); err != nil {
+				return err
+			}
+		}
+
 		peg := &PegawaiProfile{
 			UserID:        userID,
 			NIP:           req.NIP,
@@ -410,6 +416,15 @@ func (s *userService) CreateAdmin(ctx context.Context, req CreateAdminRequest) (
 		}
 
 		if err := s.repo.AssignRole(ctx, tx, userID, "admin"); err != nil {
+			return err
+		}
+
+		accountType := req.AccountType
+		if accountType == nil {
+			defaultType := "admin_utama"
+			accountType = &defaultType
+		}
+		if err := s.repo.UpdateUserAccountAccess(ctx, tx, userID, accountType, req.AssignedProgram); err != nil {
 			return err
 		}
 
