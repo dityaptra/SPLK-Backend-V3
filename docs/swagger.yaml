@@ -109,6 +109,333 @@ definitions:
     - id_jurusan
     - nama
     type: object
+  am.CreateRuangRequest:
+    properties:
+      id_peserta_program:
+        type: integer
+      judul:
+        maxLength: 150
+        type: string
+    required:
+    - judul
+    type: object
+  am.DokumenInstrumenAM:
+    properties:
+      created_at:
+        type: string
+      deskripsi:
+        type: string
+      file_nama:
+        type: string
+      file_url:
+        type: string
+      id:
+        type: integer
+      id_periode:
+        type: integer
+      nama:
+        type: string
+      status:
+        type: string
+      tipe:
+        type: string
+      updated_at:
+        type: string
+      uploaded_by:
+        type: integer
+    type: object
+  am.FlagJenisAM:
+    properties:
+      created_at:
+        type: string
+      flag:
+        type: string
+      id:
+        type: integer
+      is_aktif:
+        type: boolean
+      jenis:
+        type: string
+      keterangan:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  am.FlagJenisRequest:
+    properties:
+      flag:
+        maxLength: 50
+        type: string
+      is_aktif:
+        type: boolean
+      jenis:
+        maxLength: 100
+        type: string
+      keterangan:
+        type: string
+    required:
+    - flag
+    - jenis
+    type: object
+  am.JenisBerkasAM:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: integer
+      is_aktif:
+        type: boolean
+      keterangan:
+        type: string
+      kode:
+        type: string
+      nama:
+        type: string
+    type: object
+  am.JenisBerkasRequest:
+    properties:
+      is_aktif:
+        type: boolean
+      keterangan:
+        type: string
+      kode:
+        maxLength: 50
+        type: string
+      nama:
+        maxLength: 120
+        type: string
+    required:
+    - kode
+    - nama
+    type: object
+  am.KuotaProdiAM:
+    properties:
+      id:
+        type: integer
+      id_periode:
+        type: integer
+      id_prodi:
+        type: integer
+      id_tempat_program:
+        type: integer
+      kuota:
+        type: integer
+      nama_prodi:
+        type: string
+      nama_sekolah:
+        type: string
+      sisa_kuota:
+        type: integer
+      terisi:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  am.KuotaProdiAMRequest:
+    properties:
+      id_periode:
+        type: integer
+      id_prodi:
+        type: integer
+      id_tempat_program:
+        type: integer
+      kuota:
+        minimum: 0
+        type: integer
+    required:
+    - id_periode
+    - id_prodi
+    - id_tempat_program
+    type: object
+  am.MonevAM:
+    properties:
+      catatan:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: integer
+      id_dosen:
+        type: integer
+      id_periode:
+        type: integer
+      id_peserta_program:
+        type: integer
+      nama_dosen:
+        type: string
+      nama_mahasiswa:
+        type: string
+      nim_mahasiswa:
+        type: string
+      skor:
+        type: number
+      status:
+        type: string
+      tanggal_monev:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  am.MonevAMRequest:
+    properties:
+      catatan:
+        type: string
+      id_dosen:
+        type: integer
+      id_periode:
+        type: integer
+      id_peserta_program:
+        type: integer
+      skor:
+        type: number
+      status:
+        description: terjadwal | selesai
+        type: string
+      tanggal_monev:
+        description: YYYY-MM-DD
+        type: string
+    required:
+    - id_dosen
+    - id_periode
+    - id_peserta_program
+    - tanggal_monev
+    type: object
+  am.PengaturanAM:
+    properties:
+      batas_jurnal:
+        type: string
+      id:
+        type: integer
+      id_periode:
+        type: integer
+      is_aktif:
+        type: boolean
+      ketentuan_jurnal:
+        type: string
+      ketentuan_proker:
+        type: string
+      updated_at:
+        type: string
+      updated_by:
+        type: integer
+    type: object
+  am.PengaturanAMRequest:
+    properties:
+      batas_jurnal:
+        type: string
+      id_periode:
+        type: integer
+      is_aktif:
+        type: boolean
+      ketentuan_jurnal:
+        type: string
+      ketentuan_proker:
+        type: string
+    type: object
+  am.PesanKolaboratifAM:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: integer
+      id_pengirim:
+        type: integer
+      id_ruang:
+        type: integer
+      isi_pesan:
+        type: string
+      lampiran_nama:
+        type: string
+      lampiran_url:
+        type: string
+      nama_pengirim:
+        type: string
+    type: object
+  am.PrasyaratBerkasAM:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: integer
+      id_jenis_berkas:
+        type: integer
+      id_periode:
+        type: integer
+      keterangan:
+        type: string
+      kode_berkas:
+        type: string
+      nama_berkas:
+        type: string
+      wajib:
+        type: boolean
+    type: object
+  am.PrasyaratBerkasRequest:
+    properties:
+      id_jenis_berkas:
+        type: integer
+      id_periode:
+        type: integer
+      keterangan:
+        type: string
+      wajib:
+        type: boolean
+    required:
+    - id_jenis_berkas
+    type: object
+  am.RuangKolaboratifAM:
+    properties:
+      created_at:
+        type: string
+      created_by:
+        type: integer
+      id:
+        type: integer
+      id_peserta_program:
+        type: integer
+      judul:
+        type: string
+    type: object
+  am.ViconAM:
+    properties:
+      created_at:
+        type: string
+      created_by:
+        type: integer
+      id:
+        type: integer
+      id_periode:
+        type: integer
+      link_recording:
+        type: string
+      link_vicon:
+        type: string
+      nama:
+        type: string
+      tanggal_jadwal:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  am.ViconRequest:
+    properties:
+      id_periode:
+        type: integer
+      link_recording:
+        type: string
+      link_vicon:
+        type: string
+      nama:
+        maxLength: 200
+        type: string
+      tanggal_jadwal:
+        maxLength: 100
+        type: string
+    required:
+    - link_vicon
+    - nama
+    - tanggal_jadwal
+    type: object
   auth.ChangePasswordRequest:
     properties:
       password_baru:
@@ -523,6 +850,52 @@ definitions:
       tanggal_daftar:
         type: string
     type: object
+  kkn.AssignPemonevRequest:
+    properties:
+      catatan:
+        type: string
+      id_dosen:
+        type: integer
+      id_kelompok_kkn:
+        type: integer
+      id_periode:
+        type: integer
+    required:
+    - id_dosen
+    - id_kelompok_kkn
+    - id_periode
+    type: object
+  kkn.BlogKKN:
+    properties:
+      created_at:
+        type: string
+      foto_nama:
+        type: string
+      foto_url:
+        type: string
+      id:
+        type: integer
+      id_kelompok_kkn:
+        type: integer
+      id_tempat_program:
+        type: integer
+      id_user:
+        type: integer
+      isi:
+        type: string
+      judul:
+        type: string
+      lokasi:
+        type: string
+      nama_desa:
+        type: string
+      nama_kelompok:
+        type: string
+      penulis:
+        type: string
+      updated_at:
+        type: string
+    type: object
   kkn.CreateKelompokRequest:
     properties:
       id_periode:
@@ -535,6 +908,84 @@ definitions:
     - id_periode
     - id_tempat_program
     - nama_kelompok
+    type: object
+  kkn.Desa:
+    properties:
+      id:
+        type: integer
+      id_kabupaten:
+        type: integer
+      id_kecamatan:
+        type: integer
+      kode:
+        type: string
+      nama:
+        type: string
+      nama_kabupaten:
+        type: string
+      nama_kecamatan:
+        type: string
+    type: object
+  kkn.DesaRequest:
+    properties:
+      id_kecamatan:
+        type: integer
+      kode:
+        maxLength: 20
+        type: string
+      nama:
+        maxLength: 100
+        type: string
+    required:
+    - id_kecamatan
+    - nama
+    type: object
+  kkn.Kabupaten:
+    properties:
+      id:
+        type: integer
+      kode:
+        type: string
+      nama:
+        type: string
+    type: object
+  kkn.KabupatenRequest:
+    properties:
+      kode:
+        maxLength: 20
+        type: string
+      nama:
+        maxLength: 100
+        type: string
+    required:
+    - nama
+    type: object
+  kkn.Kecamatan:
+    properties:
+      id:
+        type: integer
+      id_kabupaten:
+        type: integer
+      kode:
+        type: string
+      nama:
+        type: string
+      nama_kabupaten:
+        type: string
+    type: object
+  kkn.KecamatanRequest:
+    properties:
+      id_kabupaten:
+        type: integer
+      kode:
+        maxLength: 20
+        type: string
+      nama:
+        maxLength: 100
+        type: string
+    required:
+    - id_kabupaten
+    - nama
     type: object
   kkn.KelompokDetailResponse:
     properties:
@@ -570,6 +1021,96 @@ definitions:
         type: string
       updated_at:
         type: string
+    type: object
+  kkn.KuotaProdiKKN:
+    properties:
+      id:
+        type: integer
+      id_periode:
+        type: integer
+      id_prodi:
+        type: integer
+      id_tempat_program:
+        type: integer
+      kuota:
+        type: integer
+      nama_desa:
+        type: string
+      nama_prodi:
+        type: string
+      sisa_kuota:
+        type: integer
+      terisi:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  kkn.KuotaProdiRequest:
+    properties:
+      id_periode:
+        type: integer
+      id_prodi:
+        type: integer
+      id_tempat_program:
+        type: integer
+      kuota:
+        minimum: 0
+        type: integer
+    required:
+    - id_periode
+    - id_prodi
+    - id_tempat_program
+    type: object
+  kkn.PemonevKKN:
+    properties:
+      catatan:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: integer
+      id_dosen:
+        type: integer
+      id_kelompok_kkn:
+        type: integer
+      id_periode:
+        type: integer
+      nama_desa:
+        type: string
+      nama_dosen:
+        type: string
+      nama_kelompok:
+        type: string
+      nip_dosen:
+        type: string
+    type: object
+  kkn.RunningTextKKN:
+    properties:
+      created_at:
+        type: string
+      created_by:
+        type: integer
+      id:
+        type: integer
+      is_aktif:
+        type: boolean
+      teks:
+        type: string
+      updated_at:
+        type: string
+      urutan:
+        type: integer
+    type: object
+  kkn.RunningTextRequest:
+    properties:
+      is_aktif:
+        type: boolean
+      teks:
+        type: string
+      urutan:
+        type: integer
+    required:
+    - teks
     type: object
   kkn.SetDosenPembimbingKelompokRequest:
     properties:
@@ -2058,6 +2599,454 @@ paths:
       summary: Perbarui data profil admin
       tags:
       - User
+  /admin/am/dokumen-instrumen:
+    post:
+      consumes:
+      - application/json
+      - multipart/form-data
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/am.DokumenInstrumenAM'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Unggah/Tambah Dokumen Instrumen AM
+      tags:
+      - AM - Dokumen Instrumen
+  /admin/am/dokumen-instrumen/{id}:
+    delete:
+      parameters:
+      - description: ID Dokumen Instrumen AM
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  additionalProperties:
+                    type: string
+                  type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Hapus Dokumen Instrumen AM
+      tags:
+      - AM - Dokumen Instrumen
+  /admin/am/flag-jenis:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Data flag jenis AM
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/am.FlagJenisRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/am.FlagJenisAM'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Tambah Flag Jenis AM
+      tags:
+      - AM - Konfigurasi
+  /admin/am/flag-jenis/{id}:
+    delete:
+      parameters:
+      - description: ID Flag Jenis AM
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  additionalProperties:
+                    type: string
+                  type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Hapus Flag Jenis AM
+      tags:
+      - AM - Konfigurasi
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID Flag Jenis AM
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Data flag jenis AM
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/am.FlagJenisRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/am.FlagJenisAM'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Ubah Flag Jenis AM
+      tags:
+      - AM - Konfigurasi
+  /admin/am/jenis-berkas:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Data jenis berkas AM
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/am.JenisBerkasRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/am.JenisBerkasAM'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Tambah Jenis Berkas AM
+      tags:
+      - AM - Berkas
+  /admin/am/jenis-berkas/{id}:
+    delete:
+      parameters:
+      - description: ID Jenis Berkas
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  additionalProperties:
+                    type: string
+                  type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Hapus Jenis Berkas AM
+      tags:
+      - AM - Berkas
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID Jenis Berkas
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Data jenis berkas AM
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/am.JenisBerkasRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/am.JenisBerkasAM'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Ubah Jenis Berkas AM
+      tags:
+      - AM - Berkas
+  /admin/am/kuota-prodi:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Data kuota prodi AM
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/am.KuotaProdiAMRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/am.KuotaProdiAM'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Atur/Simpan Kuota Prodi AM
+      tags:
+      - AM - Kuota Prodi
+  /admin/am/kuota-prodi/{id}:
+    delete:
+      parameters:
+      - description: ID Kuota Prodi AM
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  additionalProperties:
+                    type: string
+                  type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Hapus Kuota Prodi AM
+      tags:
+      - AM - Kuota Prodi
+  /admin/am/pengaturan:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Pengaturan Jurnal & Proker AM
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/am.PengaturanAMRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/am.PengaturanAM'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Simpan Pengaturan Jurnal & Proker AM
+      tags:
+      - AM - Konfigurasi
+  /admin/am/prasyarat-berkas:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Data prasyarat berkas AM
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/am.PrasyaratBerkasRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/am.PrasyaratBerkasAM'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Atur Prasyarat Berkas AM
+      tags:
+      - AM - Berkas
+  /admin/am/prasyarat-berkas/{id}:
+    delete:
+      parameters:
+      - description: ID Prasyarat Berkas
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  additionalProperties:
+                    type: string
+                  type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Hapus Prasyarat Berkas AM
+      tags:
+      - AM - Berkas
+  /admin/am/vicon:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Data Vicon AM
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/am.ViconRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/am.ViconAM'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Tambah Jadwal Vicon AM
+      tags:
+      - AM - Vicon
+  /admin/am/vicon/{id}:
+    delete:
+      parameters:
+      - description: ID Vicon
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  additionalProperties:
+                    type: string
+                  type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Hapus Jadwal Vicon AM
+      tags:
+      - AM - Vicon
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID Vicon
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Data Vicon AM
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/am.ViconRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/am.ViconAM'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Ubah Jadwal Vicon AM
+      tags:
+      - AM - Vicon
   /admin/dosen:
     get:
       parameters:
@@ -2727,6 +3716,464 @@ paths:
       summary: Tetapkan kepala desa / pembimbing lapangan kelompok KKN
       tags:
       - KKN
+  /admin/kkn/kuota-prodi:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Data kuota prodi KKN
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/kkn.KuotaProdiRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/kkn.KuotaProdiKKN'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Atur/Simpan Kuota Prodi KKN
+      tags:
+      - KKN - Kuota Prodi
+  /admin/kkn/kuota-prodi/{id}:
+    delete:
+      parameters:
+      - description: ID Kuota Prodi
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  additionalProperties:
+                    type: string
+                  type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Hapus Kuota Prodi KKN
+      tags:
+      - KKN - Kuota Prodi
+  /admin/kkn/pemonev:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Data penugasan pemonev
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/kkn.AssignPemonevRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/kkn.PemonevKKN'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Tugaskan Dosen Pemonev KKN
+      tags:
+      - KKN - Pemonev
+  /admin/kkn/pemonev/{id}:
+    delete:
+      parameters:
+      - description: ID Penugasan Pemonev
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  additionalProperties:
+                    type: string
+                  type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Hapus Penugasan Pemonev KKN
+      tags:
+      - KKN - Pemonev
+  /admin/kkn/running-text:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Data running text
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/kkn.RunningTextRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/kkn.RunningTextKKN'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Tambah Running Text KKN
+      tags:
+      - KKN - Running Text
+  /admin/kkn/running-text/{id}:
+    delete:
+      parameters:
+      - description: ID Running Text
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  additionalProperties:
+                    type: string
+                  type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Hapus Running Text KKN
+      tags:
+      - KKN - Running Text
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID Running Text
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Data running text
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/kkn.RunningTextRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/kkn.RunningTextKKN'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Ubah Running Text KKN
+      tags:
+      - KKN - Running Text
+  /admin/kkn/wilayah/desa:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Data desa
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/kkn.DesaRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/kkn.Desa'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Tambah Desa/Kelurahan KKN
+      tags:
+      - KKN - Wilayah
+  /admin/kkn/wilayah/desa/{id}:
+    delete:
+      parameters:
+      - description: ID Desa
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  additionalProperties:
+                    type: string
+                  type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Hapus Desa/Kelurahan KKN
+      tags:
+      - KKN - Wilayah
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID Desa
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Data desa
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/kkn.DesaRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/kkn.Desa'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Ubah Desa/Kelurahan KKN
+      tags:
+      - KKN - Wilayah
+  /admin/kkn/wilayah/kabupaten:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Data kabupaten
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/kkn.KabupatenRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/kkn.Kabupaten'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Tambah Kabupaten KKN
+      tags:
+      - KKN - Wilayah
+  /admin/kkn/wilayah/kabupaten/{id}:
+    delete:
+      parameters:
+      - description: ID Kabupaten
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  additionalProperties:
+                    type: string
+                  type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Hapus Kabupaten KKN
+      tags:
+      - KKN - Wilayah
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID Kabupaten
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Data kabupaten
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/kkn.KabupatenRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/kkn.Kabupaten'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Ubah Kabupaten KKN
+      tags:
+      - KKN - Wilayah
+  /admin/kkn/wilayah/kecamatan:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Data kecamatan
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/kkn.KecamatanRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/kkn.Kecamatan'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Tambah Kecamatan KKN
+      tags:
+      - KKN - Wilayah
+  /admin/kkn/wilayah/kecamatan/{id}:
+    delete:
+      parameters:
+      - description: ID Kecamatan
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  additionalProperties:
+                    type: string
+                  type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Hapus Kecamatan KKN
+      tags:
+      - KKN - Wilayah
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID Kecamatan
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Data kecamatan
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/kkn.KecamatanRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/kkn.Kecamatan'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Ubah Kecamatan KKN
+      tags:
+      - KKN - Wilayah
   /admin/mahasiswa:
     get:
       parameters:
@@ -4125,6 +5572,459 @@ paths:
       summary: Aktifkan atau nonaktifkan user
       tags:
       - User
+  /am/dokumen-instrumen:
+    get:
+      parameters:
+      - description: Filter ID Periode
+        in: query
+        name: id_periode
+        type: integer
+      - description: Cari nama/deskripsi instrumen
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/am.DokumenInstrumenAM'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Daftar Dokumen Instrumen AM per Periode
+      tags:
+      - AM - Dokumen Instrumen
+  /am/dokumen-instrumen/{id}/download:
+    get:
+      parameters:
+      - description: ID Dokumen Instrumen AM
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+      security:
+      - BearerAuth: []
+      summary: Unduh Dokumen Instrumen AM
+      tags:
+      - AM - Dokumen Instrumen
+  /am/flag-jenis:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/am.FlagJenisAM'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Daftar Flag Jenis AM
+      tags:
+      - AM - Konfigurasi
+  /am/jenis-berkas:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/am.JenisBerkasAM'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Daftar Jenis Berkas AM
+      tags:
+      - AM - Berkas
+  /am/kuota-prodi:
+    get:
+      parameters:
+      - description: Filter ID Periode
+        in: query
+        name: id_periode
+        type: integer
+      - description: Filter ID Sekolah
+        in: query
+        name: id_tempat_program
+        type: integer
+      - description: Filter ID Prodi
+        in: query
+        name: id_prodi
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/am.KuotaProdiAM'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Daftar Kuota Prodi AM pada Sekolah Penempatan
+      tags:
+      - AM - Kuota Prodi
+  /am/monev:
+    get:
+      parameters:
+      - description: Filter ID Periode
+        in: query
+        name: id_periode
+        type: integer
+      - description: Filter ID Peserta Program
+        in: query
+        name: id_peserta_program
+        type: integer
+      - description: Filter ID Dosen
+        in: query
+        name: id_dosen
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/am.MonevAM'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Daftar Monitoring dan Evaluasi (Monev) AM
+      tags:
+      - AM - Monev
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Data monev AM
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/am.MonevAMRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/am.MonevAM'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Tambah Monev AM (Admin/PIC/Dosen)
+      tags:
+      - AM - Monev
+  /am/monev/{id}:
+    delete:
+      parameters:
+      - description: ID Monev AM
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  additionalProperties:
+                    type: string
+                  type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Hapus Monev AM
+      tags:
+      - AM - Monev
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID Monev AM
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Data monev AM
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/am.MonevAMRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/am.MonevAM'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Ubah Monev AM (Admin/PIC/Dosen)
+      tags:
+      - AM - Monev
+  /am/pengaturan:
+    get:
+      parameters:
+      - description: Filter ID Periode
+        in: query
+        name: id_periode
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/am.PengaturanAM'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Ambil Pengaturan Jurnal & Proker AM
+      tags:
+      - AM - Konfigurasi
+  /am/pesan-kolaboratif/{msgId}/lampiran:
+    get:
+      parameters:
+      - description: ID Pesan
+        in: path
+        name: msgId
+        required: true
+        type: integer
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+      security:
+      - BearerAuth: []
+      summary: Unduh Lampiran Pesan Kolaboratif AM
+      tags:
+      - AM - Ruang Kolaboratif
+  /am/prasyarat-berkas:
+    get:
+      parameters:
+      - description: Filter ID Periode
+        in: query
+        name: id_periode
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/am.PrasyaratBerkasAM'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Daftar Prasyarat Berkas AM
+      tags:
+      - AM - Berkas
+  /am/ruang-kolaboratif:
+    get:
+      parameters:
+      - description: Filter ID Peserta Program
+        in: query
+        name: id_peserta_program
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/am.RuangKolaboratifAM'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Daftar Percakapan Ruang Kolaboratif AM
+      tags:
+      - AM - Ruang Kolaboratif
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Data ruang kolaboratif
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/am.CreateRuangRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/am.RuangKolaboratifAM'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Buat Percakapan Ruang Kolaboratif AM
+      tags:
+      - AM - Ruang Kolaboratif
+  /am/ruang-kolaboratif/{id}/pesan:
+    get:
+      parameters:
+      - description: ID Ruang Kolaboratif
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/am.PesanKolaboratifAM'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Daftar Pesan pada Ruang Kolaboratif AM
+      tags:
+      - AM - Ruang Kolaboratif
+    post:
+      consumes:
+      - application/json
+      - multipart/form-data
+      parameters:
+      - description: ID Ruang Kolaboratif
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/am.PesanKolaboratifAM'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Kirim Pesan & Lampiran pada Ruang Kolaboratif AM
+      tags:
+      - AM - Ruang Kolaboratif
+  /am/vicon:
+    get:
+      parameters:
+      - description: Filter ID Periode
+        in: query
+        name: id_periode
+        type: integer
+      - description: Cari nama kegiatan vicon
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/am.ViconAM'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Daftar Jadwal & Tautan Vicon AM
+      tags:
+      - AM - Vicon
   /auth/login:
     post:
       consumes:
@@ -4470,6 +6370,159 @@ paths:
       summary: Detail jurusan
       tags:
       - Akademik
+  /kkn/blog:
+    get:
+      parameters:
+      - description: Filter ID Kelompok KKN
+        in: query
+        name: id_kelompok_kkn
+        type: integer
+      - description: Filter ID Desa/Tempat Program
+        in: query
+        name: id_tempat_program
+        type: integer
+      - description: Cari judul/isi/lokasi
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/kkn.BlogKKN'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Daftar Blog KKN
+      tags:
+      - KKN - Blog
+    post:
+      consumes:
+      - application/json
+      - multipart/form-data
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/kkn.BlogKKN'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Buat Blog KKN (mendukung JSON atau multipart dengan foto)
+      tags:
+      - KKN - Blog
+  /kkn/blog/{id}:
+    delete:
+      parameters:
+      - description: ID Blog
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  additionalProperties:
+                    type: string
+                  type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Hapus Blog KKN
+      tags:
+      - KKN - Blog
+    get:
+      parameters:
+      - description: ID Blog
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/kkn.BlogKKN'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Detail Blog KKN
+      tags:
+      - KKN - Blog
+    put:
+      consumes:
+      - application/json
+      - multipart/form-data
+      parameters:
+      - description: ID Blog
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/kkn.BlogKKN'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Ubah Blog KKN
+      tags:
+      - KKN - Blog
+  /kkn/blog/{id}/foto:
+    get:
+      parameters:
+      - description: ID Blog
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+      security:
+      - BearerAuth: []
+      summary: Unduh/lihat foto Blog KKN
+      tags:
+      - KKN - Blog
   /kkn/kelompok/{id}:
     get:
       parameters:
@@ -4555,6 +6608,173 @@ paths:
       summary: Unggah dokumen kelompok KKN (proker kelompok)
       tags:
       - Dokumen
+  /kkn/kuota-prodi:
+    get:
+      parameters:
+      - description: Filter ID Periode
+        in: query
+        name: id_periode
+        type: integer
+      - description: Filter ID Desa/Tempat Program
+        in: query
+        name: id_tempat_program
+        type: integer
+      - description: Filter ID Prodi
+        in: query
+        name: id_prodi
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/kkn.KuotaProdiKKN'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Daftar Kuota Prodi KKN
+      tags:
+      - KKN - Kuota Prodi
+  /kkn/pemonev:
+    get:
+      parameters:
+      - description: Filter ID Periode
+        in: query
+        name: id_periode
+        type: integer
+      - description: Filter ID Kelompok KKN
+        in: query
+        name: id_kelompok_kkn
+        type: integer
+      - description: Filter ID Dosen
+        in: query
+        name: id_dosen
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/kkn.PemonevKKN'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Daftar Penugasan Pemonev KKN
+      tags:
+      - KKN - Pemonev
+  /kkn/running-text:
+    get:
+      parameters:
+      - description: Hanya tampilkan yang aktif
+        in: query
+        name: aktif_only
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/kkn.RunningTextKKN'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Daftar Running Text KKN
+      tags:
+      - KKN - Running Text
+  /kkn/wilayah/desa:
+    get:
+      parameters:
+      - description: Filter ID Kecamatan
+        in: query
+        name: id_kecamatan
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/kkn.Desa'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Daftar Desa/Kelurahan KKN
+      tags:
+      - KKN - Wilayah
+  /kkn/wilayah/kabupaten:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/kkn.Kabupaten'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Daftar Kabupaten KKN
+      tags:
+      - KKN - Wilayah
+  /kkn/wilayah/kecamatan:
+    get:
+      parameters:
+      - description: Filter ID Kabupaten
+        in: query
+        name: id_kabupaten
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/kkn.Kecamatan'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Daftar Kecamatan KKN
+      tags:
+      - KKN - Wilayah
   /log-aktivitas:
     get:
       description: Mengambil riwayat audit log aktivitas dengan filter dan paginasi.

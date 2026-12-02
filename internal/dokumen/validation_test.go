@@ -186,6 +186,7 @@ func TestValidateDokumenJenisForProgram(t *testing.T) {
 
 		// Kelompok KKN
 		{"sukses: proker untuk kelompok KKN", "kkn", JenisDokumenProker, true, ""},
+		{"sukses: bukti_kunjungan untuk kelompok KKN", "kkn", JenisDokumenBuktiKunjungan, true, ""},
 		{"sukses: laporan_akhir untuk kelompok KKN", "kkn", JenisDokumenLaporanAkhir, true, ""},
 		{"gagal: mou untuk kelompok KKN", "kkn", JenisDokumenMou, true, "JENIS_DOKUMEN_TIDAK_SESUAI"},
 		{"gagal: proposal untuk kelompok KKN", "kkn", JenisDokumenProposal, true, "JENIS_DOKUMEN_TIDAK_SESUAI"},

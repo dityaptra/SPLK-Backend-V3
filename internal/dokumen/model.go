@@ -10,15 +10,16 @@ const (
 	JenisDokumenMou           = "mou"
 	JenisDokumenProposal      = "proposal"
 	JenisDokumenSuratIjinOrtu = "surat_ijin_ortu"
-	JenisDokumenProker        = "proker"
-	JenisDokumenLaporanAkhir  = "laporan_akhir"
-	JenisDokumenLainnya       = "lainnya"
+	JenisDokumenProker         = "proker"
+	JenisDokumenLaporanAkhir   = "laporan_akhir"
+	JenisDokumenBuktiKunjungan = "bukti_kunjungan"
+	JenisDokumenLainnya        = "lainnya"
 )
 
 // IsValidJenisDokumen memeriksa apakah jenis dokumen termasuk dalam daftar yang diizinkan.
 func IsValidJenisDokumen(j string) bool {
 	switch j {
-	case JenisDokumenMou, JenisDokumenProposal, JenisDokumenSuratIjinOrtu, JenisDokumenProker, JenisDokumenLaporanAkhir, JenisDokumenLainnya:
+	case JenisDokumenMou, JenisDokumenProposal, JenisDokumenSuratIjinOrtu, JenisDokumenProker, JenisDokumenLaporanAkhir, JenisDokumenBuktiKunjungan, JenisDokumenLainnya:
 		return true
 	default:
 		return false

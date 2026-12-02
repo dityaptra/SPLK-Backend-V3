@@ -272,6 +272,799 @@ const docTemplate = `{
                 }
             }
         },
+        "/admin/am/dokumen-instrumen": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json",
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Dokumen Instrumen"
+                ],
+                "summary": "Unggah/Tambah Dokumen Instrumen AM",
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/am.DokumenInstrumenAM"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/am/dokumen-instrumen/{id}": {
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Dokumen Instrumen"
+                ],
+                "summary": "Hapus Dokumen Instrumen AM",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Dokumen Instrumen AM",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/am/flag-jenis": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Konfigurasi"
+                ],
+                "summary": "Tambah Flag Jenis AM",
+                "parameters": [
+                    {
+                        "description": "Data flag jenis AM",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/am.FlagJenisRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/am.FlagJenisAM"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/am/flag-jenis/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Konfigurasi"
+                ],
+                "summary": "Ubah Flag Jenis AM",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Flag Jenis AM",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Data flag jenis AM",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/am.FlagJenisRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/am.FlagJenisAM"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Konfigurasi"
+                ],
+                "summary": "Hapus Flag Jenis AM",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Flag Jenis AM",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/am/jenis-berkas": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Berkas"
+                ],
+                "summary": "Tambah Jenis Berkas AM",
+                "parameters": [
+                    {
+                        "description": "Data jenis berkas AM",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/am.JenisBerkasRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/am.JenisBerkasAM"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/am/jenis-berkas/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Berkas"
+                ],
+                "summary": "Ubah Jenis Berkas AM",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Jenis Berkas",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Data jenis berkas AM",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/am.JenisBerkasRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/am.JenisBerkasAM"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Berkas"
+                ],
+                "summary": "Hapus Jenis Berkas AM",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Jenis Berkas",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/am/kuota-prodi": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Kuota Prodi"
+                ],
+                "summary": "Atur/Simpan Kuota Prodi AM",
+                "parameters": [
+                    {
+                        "description": "Data kuota prodi AM",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/am.KuotaProdiAMRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/am.KuotaProdiAM"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/am/kuota-prodi/{id}": {
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Kuota Prodi"
+                ],
+                "summary": "Hapus Kuota Prodi AM",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Kuota Prodi AM",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/am/pengaturan": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Konfigurasi"
+                ],
+                "summary": "Simpan Pengaturan Jurnal \u0026 Proker AM",
+                "parameters": [
+                    {
+                        "description": "Pengaturan Jurnal \u0026 Proker AM",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/am.PengaturanAMRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/am.PengaturanAM"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/am/prasyarat-berkas": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Berkas"
+                ],
+                "summary": "Atur Prasyarat Berkas AM",
+                "parameters": [
+                    {
+                        "description": "Data prasyarat berkas AM",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/am.PrasyaratBerkasRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/am.PrasyaratBerkasAM"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/am/prasyarat-berkas/{id}": {
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Berkas"
+                ],
+                "summary": "Hapus Prasyarat Berkas AM",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Prasyarat Berkas",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/am/vicon": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Vicon"
+                ],
+                "summary": "Tambah Jadwal Vicon AM",
+                "parameters": [
+                    {
+                        "description": "Data Vicon AM",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/am.ViconRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/am.ViconAM"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/am/vicon/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Vicon"
+                ],
+                "summary": "Ubah Jadwal Vicon AM",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Vicon",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Data Vicon AM",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/am.ViconRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/am.ViconAM"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Vicon"
+                ],
+                "summary": "Hapus Jadwal Vicon AM",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Vicon",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "/admin/dosen": {
             "get": {
                 "security": [
@@ -1340,6 +2133,814 @@ const docTemplate = `{
                         "description": "Unprocessable Entity",
                         "schema": {
                             "$ref": "#/definitions/httpx.AppError"
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/kkn/kuota-prodi": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Kuota Prodi"
+                ],
+                "summary": "Atur/Simpan Kuota Prodi KKN",
+                "parameters": [
+                    {
+                        "description": "Data kuota prodi KKN",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/kkn.KuotaProdiRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/kkn.KuotaProdiKKN"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/kkn/kuota-prodi/{id}": {
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Kuota Prodi"
+                ],
+                "summary": "Hapus Kuota Prodi KKN",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Kuota Prodi",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/kkn/pemonev": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Pemonev"
+                ],
+                "summary": "Tugaskan Dosen Pemonev KKN",
+                "parameters": [
+                    {
+                        "description": "Data penugasan pemonev",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/kkn.AssignPemonevRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/kkn.PemonevKKN"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/kkn/pemonev/{id}": {
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Pemonev"
+                ],
+                "summary": "Hapus Penugasan Pemonev KKN",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Penugasan Pemonev",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/kkn/running-text": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Running Text"
+                ],
+                "summary": "Tambah Running Text KKN",
+                "parameters": [
+                    {
+                        "description": "Data running text",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/kkn.RunningTextRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/kkn.RunningTextKKN"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/kkn/running-text/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Running Text"
+                ],
+                "summary": "Ubah Running Text KKN",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Running Text",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Data running text",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/kkn.RunningTextRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/kkn.RunningTextKKN"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Running Text"
+                ],
+                "summary": "Hapus Running Text KKN",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Running Text",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/kkn/wilayah/desa": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Wilayah"
+                ],
+                "summary": "Tambah Desa/Kelurahan KKN",
+                "parameters": [
+                    {
+                        "description": "Data desa",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/kkn.DesaRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/kkn.Desa"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/kkn/wilayah/desa/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Wilayah"
+                ],
+                "summary": "Ubah Desa/Kelurahan KKN",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Desa",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Data desa",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/kkn.DesaRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/kkn.Desa"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Wilayah"
+                ],
+                "summary": "Hapus Desa/Kelurahan KKN",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Desa",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/kkn/wilayah/kabupaten": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Wilayah"
+                ],
+                "summary": "Tambah Kabupaten KKN",
+                "parameters": [
+                    {
+                        "description": "Data kabupaten",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/kkn.KabupatenRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/kkn.Kabupaten"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/kkn/wilayah/kabupaten/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Wilayah"
+                ],
+                "summary": "Ubah Kabupaten KKN",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Kabupaten",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Data kabupaten",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/kkn.KabupatenRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/kkn.Kabupaten"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Wilayah"
+                ],
+                "summary": "Hapus Kabupaten KKN",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Kabupaten",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/kkn/wilayah/kecamatan": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Wilayah"
+                ],
+                "summary": "Tambah Kecamatan KKN",
+                "parameters": [
+                    {
+                        "description": "Data kecamatan",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/kkn.KecamatanRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/kkn.Kecamatan"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/kkn/wilayah/kecamatan/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Wilayah"
+                ],
+                "summary": "Ubah Kecamatan KKN",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Kecamatan",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Data kecamatan",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/kkn.KecamatanRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/kkn.Kecamatan"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Wilayah"
+                ],
+                "summary": "Hapus Kecamatan KKN",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Kecamatan",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     }
                 }
@@ -3575,6 +5176,806 @@ const docTemplate = `{
                 }
             }
         },
+        "/am/dokumen-instrumen": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Dokumen Instrumen"
+                ],
+                "summary": "Daftar Dokumen Instrumen AM per Periode",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Filter ID Periode",
+                        "name": "id_periode",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Cari nama/deskripsi instrumen",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/am.DokumenInstrumenAM"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/am/dokumen-instrumen/{id}/download": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/octet-stream"
+                ],
+                "tags": [
+                    "AM - Dokumen Instrumen"
+                ],
+                "summary": "Unduh Dokumen Instrumen AM",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Dokumen Instrumen AM",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    }
+                }
+            }
+        },
+        "/am/flag-jenis": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Konfigurasi"
+                ],
+                "summary": "Daftar Flag Jenis AM",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/am.FlagJenisAM"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/am/jenis-berkas": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Berkas"
+                ],
+                "summary": "Daftar Jenis Berkas AM",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/am.JenisBerkasAM"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/am/kuota-prodi": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Kuota Prodi"
+                ],
+                "summary": "Daftar Kuota Prodi AM pada Sekolah Penempatan",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Filter ID Periode",
+                        "name": "id_periode",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Filter ID Sekolah",
+                        "name": "id_tempat_program",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Filter ID Prodi",
+                        "name": "id_prodi",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/am.KuotaProdiAM"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/am/monev": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Monev"
+                ],
+                "summary": "Daftar Monitoring dan Evaluasi (Monev) AM",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Filter ID Periode",
+                        "name": "id_periode",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Filter ID Peserta Program",
+                        "name": "id_peserta_program",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Filter ID Dosen",
+                        "name": "id_dosen",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/am.MonevAM"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Monev"
+                ],
+                "summary": "Tambah Monev AM (Admin/PIC/Dosen)",
+                "parameters": [
+                    {
+                        "description": "Data monev AM",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/am.MonevAMRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/am.MonevAM"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/am/monev/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Monev"
+                ],
+                "summary": "Ubah Monev AM (Admin/PIC/Dosen)",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Monev AM",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Data monev AM",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/am.MonevAMRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/am.MonevAM"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Monev"
+                ],
+                "summary": "Hapus Monev AM",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Monev AM",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/am/pengaturan": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Konfigurasi"
+                ],
+                "summary": "Ambil Pengaturan Jurnal \u0026 Proker AM",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Filter ID Periode",
+                        "name": "id_periode",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/am.PengaturanAM"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/am/pesan-kolaboratif/{msgId}/lampiran": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/octet-stream"
+                ],
+                "tags": [
+                    "AM - Ruang Kolaboratif"
+                ],
+                "summary": "Unduh Lampiran Pesan Kolaboratif AM",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Pesan",
+                        "name": "msgId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    }
+                }
+            }
+        },
+        "/am/prasyarat-berkas": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Berkas"
+                ],
+                "summary": "Daftar Prasyarat Berkas AM",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Filter ID Periode",
+                        "name": "id_periode",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/am.PrasyaratBerkasAM"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/am/ruang-kolaboratif": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Ruang Kolaboratif"
+                ],
+                "summary": "Daftar Percakapan Ruang Kolaboratif AM",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Filter ID Peserta Program",
+                        "name": "id_peserta_program",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/am.RuangKolaboratifAM"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Ruang Kolaboratif"
+                ],
+                "summary": "Buat Percakapan Ruang Kolaboratif AM",
+                "parameters": [
+                    {
+                        "description": "Data ruang kolaboratif",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/am.CreateRuangRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/am.RuangKolaboratifAM"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/am/ruang-kolaboratif/{id}/pesan": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Ruang Kolaboratif"
+                ],
+                "summary": "Daftar Pesan pada Ruang Kolaboratif AM",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Ruang Kolaboratif",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/am.PesanKolaboratifAM"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json",
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Ruang Kolaboratif"
+                ],
+                "summary": "Kirim Pesan \u0026 Lampiran pada Ruang Kolaboratif AM",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Ruang Kolaboratif",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/am.PesanKolaboratifAM"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/am/vicon": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Vicon"
+                ],
+                "summary": "Daftar Jadwal \u0026 Tautan Vicon AM",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Filter ID Periode",
+                        "name": "id_periode",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Cari nama kegiatan vicon",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/am.ViconAM"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "/auth/login": {
             "post": {
                 "description": "Autentikasi dengan username dan password, mengembalikan access token dan refresh token.",
@@ -4121,6 +6522,274 @@ const docTemplate = `{
                 }
             }
         },
+        "/kkn/blog": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Blog"
+                ],
+                "summary": "Daftar Blog KKN",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Filter ID Kelompok KKN",
+                        "name": "id_kelompok_kkn",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Filter ID Desa/Tempat Program",
+                        "name": "id_tempat_program",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Cari judul/isi/lokasi",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/kkn.BlogKKN"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json",
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Blog"
+                ],
+                "summary": "Buat Blog KKN (mendukung JSON atau multipart dengan foto)",
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/kkn.BlogKKN"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/kkn/blog/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Blog"
+                ],
+                "summary": "Detail Blog KKN",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Blog",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/kkn.BlogKKN"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json",
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Blog"
+                ],
+                "summary": "Ubah Blog KKN",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Blog",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/kkn.BlogKKN"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Blog"
+                ],
+                "summary": "Hapus Blog KKN",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Blog",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/kkn/blog/{id}/foto": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/octet-stream"
+                ],
+                "tags": [
+                    "KKN - Blog"
+                ],
+                "summary": "Unduh/lihat foto Blog KKN",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Blog",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    }
+                }
+            }
+        },
         "/kkn/kelompok/{id}": {
             "get": {
                 "security": [
@@ -4251,6 +6920,304 @@ const docTemplate = `{
                         "description": "Unprocessable Entity",
                         "schema": {
                             "$ref": "#/definitions/httpx.AppError"
+                        }
+                    }
+                }
+            }
+        },
+        "/kkn/kuota-prodi": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Kuota Prodi"
+                ],
+                "summary": "Daftar Kuota Prodi KKN",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Filter ID Periode",
+                        "name": "id_periode",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Filter ID Desa/Tempat Program",
+                        "name": "id_tempat_program",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Filter ID Prodi",
+                        "name": "id_prodi",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/kkn.KuotaProdiKKN"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/kkn/pemonev": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Pemonev"
+                ],
+                "summary": "Daftar Penugasan Pemonev KKN",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Filter ID Periode",
+                        "name": "id_periode",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Filter ID Kelompok KKN",
+                        "name": "id_kelompok_kkn",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Filter ID Dosen",
+                        "name": "id_dosen",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/kkn.PemonevKKN"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/kkn/running-text": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Running Text"
+                ],
+                "summary": "Daftar Running Text KKN",
+                "parameters": [
+                    {
+                        "type": "boolean",
+                        "description": "Hanya tampilkan yang aktif",
+                        "name": "aktif_only",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/kkn.RunningTextKKN"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/kkn/wilayah/desa": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Wilayah"
+                ],
+                "summary": "Daftar Desa/Kelurahan KKN",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Filter ID Kecamatan",
+                        "name": "id_kecamatan",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/kkn.Desa"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/kkn/wilayah/kabupaten": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Wilayah"
+                ],
+                "summary": "Daftar Kabupaten KKN",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/kkn.Kabupaten"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/kkn/wilayah/kecamatan": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "KKN - Wilayah"
+                ],
+                "summary": "Daftar Kecamatan KKN",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Filter ID Kabupaten",
+                        "name": "id_kabupaten",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/kkn.Kecamatan"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     }
                 }
@@ -6957,6 +9924,496 @@ const docTemplate = `{
                 }
             }
         },
+        "am.CreateRuangRequest": {
+            "type": "object",
+            "required": [
+                "judul"
+            ],
+            "properties": {
+                "id_peserta_program": {
+                    "type": "integer"
+                },
+                "judul": {
+                    "type": "string",
+                    "maxLength": 150
+                }
+            }
+        },
+        "am.DokumenInstrumenAM": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "deskripsi": {
+                    "type": "string"
+                },
+                "file_nama": {
+                    "type": "string"
+                },
+                "file_url": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "id_periode": {
+                    "type": "integer"
+                },
+                "nama": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "tipe": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "uploaded_by": {
+                    "type": "integer"
+                }
+            }
+        },
+        "am.FlagJenisAM": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "flag": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "is_aktif": {
+                    "type": "boolean"
+                },
+                "jenis": {
+                    "type": "string"
+                },
+                "keterangan": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "am.FlagJenisRequest": {
+            "type": "object",
+            "required": [
+                "flag",
+                "jenis"
+            ],
+            "properties": {
+                "flag": {
+                    "type": "string",
+                    "maxLength": 50
+                },
+                "is_aktif": {
+                    "type": "boolean"
+                },
+                "jenis": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "keterangan": {
+                    "type": "string"
+                }
+            }
+        },
+        "am.JenisBerkasAM": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "is_aktif": {
+                    "type": "boolean"
+                },
+                "keterangan": {
+                    "type": "string"
+                },
+                "kode": {
+                    "type": "string"
+                },
+                "nama": {
+                    "type": "string"
+                }
+            }
+        },
+        "am.JenisBerkasRequest": {
+            "type": "object",
+            "required": [
+                "kode",
+                "nama"
+            ],
+            "properties": {
+                "is_aktif": {
+                    "type": "boolean"
+                },
+                "keterangan": {
+                    "type": "string"
+                },
+                "kode": {
+                    "type": "string",
+                    "maxLength": 50
+                },
+                "nama": {
+                    "type": "string",
+                    "maxLength": 120
+                }
+            }
+        },
+        "am.KuotaProdiAM": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer"
+                },
+                "id_periode": {
+                    "type": "integer"
+                },
+                "id_prodi": {
+                    "type": "integer"
+                },
+                "id_tempat_program": {
+                    "type": "integer"
+                },
+                "kuota": {
+                    "type": "integer"
+                },
+                "nama_prodi": {
+                    "type": "string"
+                },
+                "nama_sekolah": {
+                    "type": "string"
+                },
+                "sisa_kuota": {
+                    "type": "integer"
+                },
+                "terisi": {
+                    "type": "integer"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "am.KuotaProdiAMRequest": {
+            "type": "object",
+            "required": [
+                "id_periode",
+                "id_prodi",
+                "id_tempat_program"
+            ],
+            "properties": {
+                "id_periode": {
+                    "type": "integer"
+                },
+                "id_prodi": {
+                    "type": "integer"
+                },
+                "id_tempat_program": {
+                    "type": "integer"
+                },
+                "kuota": {
+                    "type": "integer",
+                    "minimum": 0
+                }
+            }
+        },
+        "am.MonevAM": {
+            "type": "object",
+            "properties": {
+                "catatan": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "id_dosen": {
+                    "type": "integer"
+                },
+                "id_periode": {
+                    "type": "integer"
+                },
+                "id_peserta_program": {
+                    "type": "integer"
+                },
+                "nama_dosen": {
+                    "type": "string"
+                },
+                "nama_mahasiswa": {
+                    "type": "string"
+                },
+                "nim_mahasiswa": {
+                    "type": "string"
+                },
+                "skor": {
+                    "type": "number"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "tanggal_monev": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "am.MonevAMRequest": {
+            "type": "object",
+            "required": [
+                "id_dosen",
+                "id_periode",
+                "id_peserta_program",
+                "tanggal_monev"
+            ],
+            "properties": {
+                "catatan": {
+                    "type": "string"
+                },
+                "id_dosen": {
+                    "type": "integer"
+                },
+                "id_periode": {
+                    "type": "integer"
+                },
+                "id_peserta_program": {
+                    "type": "integer"
+                },
+                "skor": {
+                    "type": "number"
+                },
+                "status": {
+                    "description": "terjadwal | selesai",
+                    "type": "string"
+                },
+                "tanggal_monev": {
+                    "description": "YYYY-MM-DD",
+                    "type": "string"
+                }
+            }
+        },
+        "am.PengaturanAM": {
+            "type": "object",
+            "properties": {
+                "batas_jurnal": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "id_periode": {
+                    "type": "integer"
+                },
+                "is_aktif": {
+                    "type": "boolean"
+                },
+                "ketentuan_jurnal": {
+                    "type": "string"
+                },
+                "ketentuan_proker": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "updated_by": {
+                    "type": "integer"
+                }
+            }
+        },
+        "am.PengaturanAMRequest": {
+            "type": "object",
+            "properties": {
+                "batas_jurnal": {
+                    "type": "string"
+                },
+                "id_periode": {
+                    "type": "integer"
+                },
+                "is_aktif": {
+                    "type": "boolean"
+                },
+                "ketentuan_jurnal": {
+                    "type": "string"
+                },
+                "ketentuan_proker": {
+                    "type": "string"
+                }
+            }
+        },
+        "am.PesanKolaboratifAM": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "id_pengirim": {
+                    "type": "integer"
+                },
+                "id_ruang": {
+                    "type": "integer"
+                },
+                "isi_pesan": {
+                    "type": "string"
+                },
+                "lampiran_nama": {
+                    "type": "string"
+                },
+                "lampiran_url": {
+                    "type": "string"
+                },
+                "nama_pengirim": {
+                    "type": "string"
+                }
+            }
+        },
+        "am.PrasyaratBerkasAM": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "id_jenis_berkas": {
+                    "type": "integer"
+                },
+                "id_periode": {
+                    "type": "integer"
+                },
+                "keterangan": {
+                    "type": "string"
+                },
+                "kode_berkas": {
+                    "type": "string"
+                },
+                "nama_berkas": {
+                    "type": "string"
+                },
+                "wajib": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "am.PrasyaratBerkasRequest": {
+            "type": "object",
+            "required": [
+                "id_jenis_berkas"
+            ],
+            "properties": {
+                "id_jenis_berkas": {
+                    "type": "integer"
+                },
+                "id_periode": {
+                    "type": "integer"
+                },
+                "keterangan": {
+                    "type": "string"
+                },
+                "wajib": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "am.RuangKolaboratifAM": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "created_by": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "id_peserta_program": {
+                    "type": "integer"
+                },
+                "judul": {
+                    "type": "string"
+                }
+            }
+        },
+        "am.ViconAM": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "created_by": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "id_periode": {
+                    "type": "integer"
+                },
+                "link_recording": {
+                    "type": "string"
+                },
+                "link_vicon": {
+                    "type": "string"
+                },
+                "nama": {
+                    "type": "string"
+                },
+                "tanggal_jadwal": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "am.ViconRequest": {
+            "type": "object",
+            "required": [
+                "link_vicon",
+                "nama",
+                "tanggal_jadwal"
+            ],
+            "properties": {
+                "id_periode": {
+                    "type": "integer"
+                },
+                "link_recording": {
+                    "type": "string"
+                },
+                "link_vicon": {
+                    "type": "string"
+                },
+                "nama": {
+                    "type": "string",
+                    "maxLength": 200
+                },
+                "tanggal_jadwal": {
+                    "type": "string",
+                    "maxLength": 100
+                }
+            }
+        },
         "auth.ChangePasswordRequest": {
             "type": "object",
             "required": [
@@ -7584,6 +11041,75 @@ const docTemplate = `{
                 }
             }
         },
+        "kkn.AssignPemonevRequest": {
+            "type": "object",
+            "required": [
+                "id_dosen",
+                "id_kelompok_kkn",
+                "id_periode"
+            ],
+            "properties": {
+                "catatan": {
+                    "type": "string"
+                },
+                "id_dosen": {
+                    "type": "integer"
+                },
+                "id_kelompok_kkn": {
+                    "type": "integer"
+                },
+                "id_periode": {
+                    "type": "integer"
+                }
+            }
+        },
+        "kkn.BlogKKN": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "foto_nama": {
+                    "type": "string"
+                },
+                "foto_url": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "id_kelompok_kkn": {
+                    "type": "integer"
+                },
+                "id_tempat_program": {
+                    "type": "integer"
+                },
+                "id_user": {
+                    "type": "integer"
+                },
+                "isi": {
+                    "type": "string"
+                },
+                "judul": {
+                    "type": "string"
+                },
+                "lokasi": {
+                    "type": "string"
+                },
+                "nama_desa": {
+                    "type": "string"
+                },
+                "nama_kelompok": {
+                    "type": "string"
+                },
+                "penulis": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
         "kkn.CreateKelompokRequest": {
             "type": "object",
             "required": [
@@ -7600,6 +11126,122 @@ const docTemplate = `{
                 },
                 "nama_kelompok": {
                     "type": "string"
+                }
+            }
+        },
+        "kkn.Desa": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer"
+                },
+                "id_kabupaten": {
+                    "type": "integer"
+                },
+                "id_kecamatan": {
+                    "type": "integer"
+                },
+                "kode": {
+                    "type": "string"
+                },
+                "nama": {
+                    "type": "string"
+                },
+                "nama_kabupaten": {
+                    "type": "string"
+                },
+                "nama_kecamatan": {
+                    "type": "string"
+                }
+            }
+        },
+        "kkn.DesaRequest": {
+            "type": "object",
+            "required": [
+                "id_kecamatan",
+                "nama"
+            ],
+            "properties": {
+                "id_kecamatan": {
+                    "type": "integer"
+                },
+                "kode": {
+                    "type": "string",
+                    "maxLength": 20
+                },
+                "nama": {
+                    "type": "string",
+                    "maxLength": 100
+                }
+            }
+        },
+        "kkn.Kabupaten": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer"
+                },
+                "kode": {
+                    "type": "string"
+                },
+                "nama": {
+                    "type": "string"
+                }
+            }
+        },
+        "kkn.KabupatenRequest": {
+            "type": "object",
+            "required": [
+                "nama"
+            ],
+            "properties": {
+                "kode": {
+                    "type": "string",
+                    "maxLength": 20
+                },
+                "nama": {
+                    "type": "string",
+                    "maxLength": 100
+                }
+            }
+        },
+        "kkn.Kecamatan": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer"
+                },
+                "id_kabupaten": {
+                    "type": "integer"
+                },
+                "kode": {
+                    "type": "string"
+                },
+                "nama": {
+                    "type": "string"
+                },
+                "nama_kabupaten": {
+                    "type": "string"
+                }
+            }
+        },
+        "kkn.KecamatanRequest": {
+            "type": "object",
+            "required": [
+                "id_kabupaten",
+                "nama"
+            ],
+            "properties": {
+                "id_kabupaten": {
+                    "type": "integer"
+                },
+                "kode": {
+                    "type": "string",
+                    "maxLength": 20
+                },
+                "nama": {
+                    "type": "string",
+                    "maxLength": 100
                 }
             }
         },
@@ -7653,6 +11295,142 @@ const docTemplate = `{
                 },
                 "updated_at": {
                     "type": "string"
+                }
+            }
+        },
+        "kkn.KuotaProdiKKN": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer"
+                },
+                "id_periode": {
+                    "type": "integer"
+                },
+                "id_prodi": {
+                    "type": "integer"
+                },
+                "id_tempat_program": {
+                    "type": "integer"
+                },
+                "kuota": {
+                    "type": "integer"
+                },
+                "nama_desa": {
+                    "type": "string"
+                },
+                "nama_prodi": {
+                    "type": "string"
+                },
+                "sisa_kuota": {
+                    "type": "integer"
+                },
+                "terisi": {
+                    "type": "integer"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "kkn.KuotaProdiRequest": {
+            "type": "object",
+            "required": [
+                "id_periode",
+                "id_prodi",
+                "id_tempat_program"
+            ],
+            "properties": {
+                "id_periode": {
+                    "type": "integer"
+                },
+                "id_prodi": {
+                    "type": "integer"
+                },
+                "id_tempat_program": {
+                    "type": "integer"
+                },
+                "kuota": {
+                    "type": "integer",
+                    "minimum": 0
+                }
+            }
+        },
+        "kkn.PemonevKKN": {
+            "type": "object",
+            "properties": {
+                "catatan": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "id_dosen": {
+                    "type": "integer"
+                },
+                "id_kelompok_kkn": {
+                    "type": "integer"
+                },
+                "id_periode": {
+                    "type": "integer"
+                },
+                "nama_desa": {
+                    "type": "string"
+                },
+                "nama_dosen": {
+                    "type": "string"
+                },
+                "nama_kelompok": {
+                    "type": "string"
+                },
+                "nip_dosen": {
+                    "type": "string"
+                }
+            }
+        },
+        "kkn.RunningTextKKN": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "created_by": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "is_aktif": {
+                    "type": "boolean"
+                },
+                "teks": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "urutan": {
+                    "type": "integer"
+                }
+            }
+        },
+        "kkn.RunningTextRequest": {
+            "type": "object",
+            "required": [
+                "teks"
+            ],
+            "properties": {
+                "is_aktif": {
+                    "type": "boolean"
+                },
+                "teks": {
+                    "type": "string"
+                },
+                "urutan": {
+                    "type": "integer"
                 }
             }
         },

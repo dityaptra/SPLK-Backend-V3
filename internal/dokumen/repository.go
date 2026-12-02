@@ -18,6 +18,7 @@ type Repository interface {
 	Delete(ctx context.Context, db database.DBTX, id int) error
 	GetPendaftaranInfo(ctx context.Context, db database.DBTX, idPeserta int) (*PendaftaranInfo, error)
 	CheckKelompokAccess(ctx context.Context, db database.DBTX, idKelompok int, userID int, userRoles []string, isWrite bool) (bool, error)
+	CheckKelompokDosenOrPemonev(ctx context.Context, db database.DBTX, idKelompok int, userID int) (bool, error)
 	GetKelompokMemberIDs(ctx context.Context, db database.DBTX, idKelompok int) ([]int, error)
 }
 
@@ -189,18 +190,12 @@ func (r *pgRepository) CheckKelompokAccess(ctx context.Context, db database.DBTX
 		return false, nil
 	}
 
-	// Untuk operasi baca (download/list), periksa juga dosen pembimbing & pembimbing lapangan kelompok
-	var dosenCount int
-	err = db.QueryRow(ctx, `
-		SELECT count(*)
-		FROM kelompok_kkn k
-		JOIN dosen d ON k.id_dosen_pembimbing = d.id
-		WHERE k.id = $1 AND d.id_user = $2
-	`, idKelompok, userID).Scan(&dosenCount)
+	// Untuk operasi baca (download/list), periksa juga dosen pembimbing, pemonev, & pembimbing lapangan kelompok
+	isDosenOrPemonev, err := r.CheckKelompokDosenOrPemonev(ctx, db, idKelompok, userID)
 	if err != nil {
-		return false, fmt.Errorf("cek dosen kelompok: %w", err)
+		return false, err
 	}
-	if dosenCount > 0 {
+	if isDosenOrPemonev {
 		return true, nil
 	}
 
@@ -219,6 +214,25 @@ func (r *pgRepository) CheckKelompokAccess(ctx context.Context, db database.DBTX
 	}
 
 	return false, nil
+}
+
+func (r *pgRepository) CheckKelompokDosenOrPemonev(ctx context.Context, db database.DBTX, idKelompok int, userID int) (bool, error) {
+	var dosenCount int
+	err := db.QueryRow(ctx, `
+		SELECT (
+			SELECT count(*) FROM kelompok_kkn k
+			JOIN dosen d ON k.id_dosen_pembimbing = d.id
+			WHERE k.id = $1 AND d.id_user = $2
+		) + (
+			SELECT count(*) FROM pemonev_kkn pk
+			JOIN dosen d ON pk.id_dosen = d.id
+			WHERE pk.id_kelompok_kkn = $1 AND d.id_user = $2
+		)
+	`, idKelompok, userID).Scan(&dosenCount)
+	if err != nil {
+		return false, fmt.Errorf("cek dosen atau pemonev kelompok: %w", err)
+	}
+	return dosenCount > 0, nil
 }
 
 func (r *pgRepository) GetKelompokMemberIDs(ctx context.Context, db database.DBTX, idKelompok int) ([]int, error) {

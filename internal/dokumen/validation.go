@@ -125,6 +125,10 @@ func ValidateDokumenJenisForProgram(jenisProgram string, jenisDokumen string, is
 		if jenisProgram == "magang" {
 			return httpx.Unprocessable("JENIS_DOKUMEN_TIDAK_SESUAI", "dokumen proker untuk magang tidak didukung (gunakan mou/surat ijin orang tua/proposal)")
 		}
+	case JenisDokumenBuktiKunjungan:
+		if jenisProgram != "kkn" {
+			return httpx.Unprocessable("JENIS_DOKUMEN_TIDAK_SESUAI", "dokumen bukti_kunjungan hanya berlaku untuk program kkn")
+		}
 	case JenisDokumenLaporanAkhir, JenisDokumenLainnya:
 		// Bebas untuk semua jenis program
 	}

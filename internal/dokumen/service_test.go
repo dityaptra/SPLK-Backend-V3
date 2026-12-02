@@ -114,6 +114,10 @@ func (m *mockDokumenRepo) CheckKelompokAccess(ctx context.Context, db database.D
 	return true, nil
 }
 
+func (m *mockDokumenRepo) CheckKelompokDosenOrPemonev(ctx context.Context, db database.DBTX, idKelompok int, userID int) (bool, error) {
+	return false, nil
+}
+
 func (m *mockDokumenRepo) GetKelompokMemberIDs(ctx context.Context, db database.DBTX, idKelompok int) ([]int, error) {
 	return nil, nil
 }

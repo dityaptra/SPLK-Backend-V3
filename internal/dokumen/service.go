@@ -142,13 +142,19 @@ func (s *service) UploadPesertaDokumen(ctx context.Context, actor middleware.Act
 }
 
 func (s *service) UploadKelompokDokumen(ctx context.Context, actor middleware.Actor, idKelompok int, jenisDokumen string, filename string, size int64, fileReader io.ReadSeeker) (*DokumenResponse, error) {
-	// 1. Otorisasi akses tulis kelompok (anggota kelompok atau admin)
+	// 1. Otorisasi akses tulis kelompok (anggota kelompok, admin, atau dosen pembimbing/pemonev untuk bukti_kunjungan)
 	canWrite, err := s.repo.CheckKelompokAccess(ctx, s.pool, idKelompok, actor.UserID, actor.Roles, true)
 	if err != nil {
 		return nil, fmt.Errorf("cek akses kelompok: %w", err)
 	}
+	if !canWrite && jenisDokumen == JenisDokumenBuktiKunjungan {
+		canWrite, err = s.repo.CheckKelompokDosenOrPemonev(ctx, s.pool, idKelompok, actor.UserID)
+		if err != nil {
+			return nil, fmt.Errorf("cek dosen/pemonev kelompok: %w", err)
+		}
+	}
 	if !canWrite {
-		return nil, httpx.Forbidden("HAK_AKSES_DITOLAK", "hanya anggota kelompok atau admin yang dapat mengunggah dokumen kelompok KKN")
+		return nil, httpx.Forbidden("HAK_AKSES_DITOLAK", "hanya anggota kelompok, dosen terkait (untuk bukti kunjungan), atau admin yang dapat mengunggah dokumen kelompok KKN")
 	}
 
 	// 2. Validasi aturan jenis dokumen untuk kelompok KKN

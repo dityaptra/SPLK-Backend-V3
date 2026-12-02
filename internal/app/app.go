@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"splk-backend/internal/akademik"
+	"splk-backend/internal/am"
 	"splk-backend/internal/auth"
 	"splk-backend/internal/config"
 	"splk-backend/internal/dashboard"
@@ -120,6 +121,8 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, logger *slog.Logger) *gin
 	pendaftaranHandler := pendaftaran.NewHandler(pendaftaranSvc)
 	dokumenHandler := dokumen.NewHandler(dokumenSvc, cfg)
 	kknHandler := kkn.NewHandler(kknSvc)
+	kknExtHandler := kkn.NewExtendedHandler(pool, st, int64(cfg.MaxUploadMB)*1024*1024)
+	amHandler := am.NewHandler(pool, st, int64(cfg.MaxUploadMB)*1024*1024)
 	jurnalHandler := jurnal.NewHandler(jurnalSvc)
 	logbookHandler := logbook.NewHandler(logbookSvc)
 	penilaianHandler := penilaian.NewHandler(penilaianSvc)
@@ -168,10 +171,12 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, logger *slog.Logger) *gin
 			pengumuman.RegisterRoutes(adminGroup, nil, pengumumanHandler)
 		}
 
-		// Rute Pengelola Penilaian /api/v1/admin (Admin Utama, Operator, & PIC/Pegawai)
+		// Rute Pengelola Penilaian, KKN Lanjutan, & AM /api/v1/admin (Admin Utama, Operator, & PIC/Pegawai)
 		adminOrPegawaiGroup := apiV1.Group("/admin", authMiddleware, pegawaiOrAdminMiddleware)
 		{
 			penilaian.RegisterAdminRoutes(adminOrPegawaiGroup, penilaianHandler)
+			kkn.RegisterExtendedRoutes(adminOrPegawaiGroup, nil, kknExtHandler)
+			am.RegisterRoutes(adminOrPegawaiGroup, nil, amHandler)
 		}
 
 		// Rute Terautentikasi /api/v1/ (Akademik, Tempat, Periode, Pendaftaran, Dokumen, KKN, Jurnal, Logbook, & Penilaian)
@@ -183,6 +188,8 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, logger *slog.Logger) *gin
 			pendaftaran.RegisterRoutes(nil, authGroupGeneral, pendaftaranHandler)
 			dokumen.RegisterRoutes(authGroupGeneral, dokumenHandler)
 			kkn.RegisterRoutes(nil, authGroupGeneral, kknHandler)
+			kkn.RegisterExtendedRoutes(nil, authGroupGeneral, kknExtHandler)
+			am.RegisterRoutes(nil, authGroupGeneral, amHandler)
 			jurnal.RegisterRoutes(authGroupGeneral, jurnalHandler)
 			logbook.RegisterRoutes(authGroupGeneral, logbookHandler)
 			penilaian.RegisterRoutes(authGroupGeneral, penilaianHandler)
