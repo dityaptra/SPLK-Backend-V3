@@ -7,6 +7,18 @@ const (
 	RoleDosenPembimbing    = "dosen_pembimbing"
 	RoleDosenPenguji       = "dosen_penguji"
 	RolePembimbingLapangan = "pembimbing_lapangan"
+	RoleTemanSejawat       = "teman_sejawat"
+)
+
+// Konstanta komponen penilaian per program
+const (
+	KomponenAMObservasiOrientasi  = "observasi_orientasi"
+	KomponenAMMengajarNonMengajar = "mengajar_non_mengajar"
+	KomponenAMPIPS                = "pips"
+
+	KomponenKKNSikap           = "sikap"
+	KomponenKKNLaporanIndividu = "laporan_individu"
+	KomponenKKNUjianKelompok   = "ujian_kelompok"
 )
 
 // Konstanta jenis program
@@ -23,6 +35,7 @@ type InstrumenPenilaian struct {
 	NamaAspek    string  `json:"nama_aspek"`
 	Bobot        float64 `json:"bobot"`
 	RolePenilai  string  `json:"role_penilai"`
+	Komponen     string  `json:"komponen,omitempty"`
 }
 
 // Penilaian merepresentasikan nilai aktual yang diberikan penilai untuk satu aspek instrumen.
@@ -58,6 +71,7 @@ type NilaiDetail struct {
 	NamaAspek    string
 	Bobot        float64
 	RolePenilai  string
+	Komponen     string
 	IDPenilai    int
 	NamaPenilai  string
 	Nilai        float64

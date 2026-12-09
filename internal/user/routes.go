@@ -42,3 +42,8 @@ func RegisterAdminRoutes(adminGroup *gin.RouterGroup, h *Handler) {
 	adminGroup.POST("/users/:id/reset-password", h.ResetPassword)
 	adminGroup.DELETE("/users/:id", h.DeleteUser)
 }
+
+// RegisterAuthRoutes mendaftarkan rute referensi pengguna yang dapat diakses oleh seluruh user terautentikasi (termasuk mahasiswa).
+func RegisterAuthRoutes(authGroup *gin.RouterGroup, h *Handler) {
+	authGroup.GET("/pembimbing-lapangan", h.ListPembimbingLapangan)
+}

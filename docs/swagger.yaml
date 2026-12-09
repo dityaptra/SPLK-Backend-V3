@@ -707,8 +707,6 @@ definitions:
         type: integer
       id_peserta_program:
         type: integer
-      is_verified:
-        type: boolean
       jenis_dokumen:
         type: string
       mime_type:
@@ -719,10 +717,6 @@ definitions:
         type: integer
       uploaded_at:
         type: string
-      verified_at:
-        type: string
-      verified_by:
-        type: integer
     type: object
   httpx.AppError:
     properties:
@@ -1464,6 +1458,8 @@ definitions:
         type: number
       jenis_program:
         type: string
+      komponen:
+        type: string
       nama_aspek:
         type: string
       role_penilai:
@@ -1482,6 +1478,8 @@ definitions:
         type: string
       id_instrumen:
         type: integer
+      komponen:
+        type: string
       nama_aspek:
         type: string
       nilai:
@@ -1529,6 +1527,8 @@ definitions:
         type: integer
       jenis_program:
         type: string
+      komponen:
+        type: string
       nama_aspek:
         type: string
       role_penilai:
@@ -1542,6 +1542,8 @@ definitions:
         type: string
       id_instrumen:
         type: integer
+      komponen:
+        type: string
       nama_aspek:
         type: string
       nama_penilai:
@@ -1647,6 +1649,8 @@ definitions:
       bobot:
         type: number
       jenis_program:
+        type: string
+      komponen:
         type: string
       nama_aspek:
         type: string
@@ -1878,6 +1882,13 @@ definitions:
     properties:
       jabatan:
         maxLength: 100
+        type: string
+      jenis:
+        enum:
+        - mentor
+        - guru_pamong
+        - kepala_sekolah
+        - kepala_desa
         type: string
       kontak:
         maxLength: 50
@@ -2169,6 +2180,7 @@ definitions:
         enum:
         - mentor
         - guru_pamong
+        - kepala_sekolah
         - kepala_desa
         type: string
       kontak:
@@ -2391,6 +2403,7 @@ definitions:
         enum:
         - mentor
         - guru_pamong
+        - kepala_sekolah
         - kepala_desa
         type: string
       kontak:
@@ -4487,13 +4500,13 @@ paths:
   /admin/pembimbing-lapangan:
     get:
       parameters:
+      - description: Nomor halaman
+        in: query
+        name: page
+        type: integer
       - description: Limit data per halaman
         in: query
         name: limit
-        type: integer
-      - description: Offset data
-        in: query
-        name: offset
         type: integer
       produces:
       - application/json
@@ -6884,6 +6897,44 @@ paths:
       summary: Ambil detail log aktivitas berdasarkan ID
       tags:
       - Log Aktivitas
+  /pembimbing-lapangan:
+    get:
+      parameters:
+      - description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - description: Limit data per halaman
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.ListResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/user.PembimbingLapanganDetail'
+                  type: array
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.AppError'
+      security:
+      - BearerAuth: []
+      summary: Daftar pembimbing lapangan dengan paginasi
+      tags:
+      - User
   /pendaftaran:
     get:
       parameters:

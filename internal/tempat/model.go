@@ -13,9 +13,10 @@ const (
 
 // Konstanta jenis pembimbing lapangan
 const (
-	PembimbingMentor     = "mentor"
-	PembimbingGuruPamong = "guru_pamong"
-	PembimbingKepalaDesa = "kepala_desa"
+	PembimbingMentor        = "mentor"
+	PembimbingGuruPamong    = "guru_pamong"
+	PembimbingKepalaSekolah = "kepala_sekolah"
+	PembimbingKepalaDesa    = "kepala_desa"
 )
 
 // IsValidProgram memeriksa apakah jenis_program valid.
@@ -31,7 +32,7 @@ func IsValidProgram(program string) bool {
 // IsValidPembimbingJenis memeriksa apakah jenis pembimbing lapangan valid.
 func IsValidPembimbingJenis(jenis string) bool {
 	switch jenis {
-	case PembimbingMentor, PembimbingGuruPamong, PembimbingKepalaDesa:
+	case PembimbingMentor, PembimbingGuruPamong, PembimbingKepalaSekolah, PembimbingKepalaDesa:
 		return true
 	default:
 		return false
@@ -41,7 +42,7 @@ func IsValidPembimbingJenis(jenis string) bool {
 // ValidatePembimbingMatch memeriksa kesesuaian antara jenis pembimbing lapangan
 // dengan jenis program dari tempat pelaksanaan:
 // - mentor -> magang
-// - guru_pamong -> asistensi_mengajar
+// - guru_pamong | kepala_sekolah -> asistensi_mengajar
 // - kepala_desa -> kkn
 func ValidatePembimbingMatch(jenisPembimbing, jenisProgram string) error {
 	switch jenisProgram {
@@ -50,8 +51,8 @@ func ValidatePembimbingMatch(jenisPembimbing, jenisProgram string) error {
 			return fmt.Errorf("tempat program magang harus memiliki pembimbing lapangan bertipe '%s', bukan '%s'", PembimbingMentor, jenisPembimbing)
 		}
 	case ProgramAsistensiMengajar:
-		if jenisPembimbing != PembimbingGuruPamong {
-			return fmt.Errorf("tempat program asistensi mengajar harus memiliki pembimbing lapangan bertipe '%s', bukan '%s'", PembimbingGuruPamong, jenisPembimbing)
+		if jenisPembimbing != PembimbingGuruPamong && jenisPembimbing != PembimbingKepalaSekolah {
+			return fmt.Errorf("tempat program asistensi mengajar harus memiliki pembimbing lapangan bertipe '%s' atau '%s', bukan '%s'", PembimbingGuruPamong, PembimbingKepalaSekolah, jenisPembimbing)
 		}
 	case ProgramKKN:
 		if jenisPembimbing != PembimbingKepalaDesa {

@@ -9,6 +9,7 @@ type NilaiInstrumen struct {
 	IDInstrumen int
 	NamaAspek   string
 	RolePenilai string
+	Komponen    string
 	Bobot       float64
 	Nilai       float64
 }
@@ -35,13 +36,16 @@ func (c *defaultScoreCalculator) Hitung(items []NilaiInstrumen) (float64, string
 
 // HitungProgram menghitung nilai akhir dengan aturan khusus per program:
 // - Magang: 60% Dosen Pembimbing + 40% Pembimbing Lapangan (Mentor)
-// - Program lain (AM & KKN): SUM(nilai x bobot) / SUM(bobot)
+// - AM: (Observasi & Orientasi + Mengajar & Non-Mengajar + PIPS) / 3
+// - KKN: (Sikap*1 + Laporan Individu*2 + Ujian Kelompok*4) / 7
+// - Fallback: SUM(nilai x bobot) / SUM(bobot)
 func (c *defaultScoreCalculator) HitungProgram(jenisProgram string, items []NilaiInstrumen) (float64, string) {
 	if len(items) == 0 {
 		return 0, "E"
 	}
 
-	if jenisProgram == "magang" {
+	switch jenisProgram {
+	case JenisMagang:
 		var sumPembimbingNilai, sumPembimbingBobot float64
 		var sumLapanganNilai, sumLapanganBobot float64
 		hasPembimbing := false
@@ -59,7 +63,6 @@ func (c *defaultScoreCalculator) HitungProgram(jenisProgram string, items []Nila
 			}
 		}
 
-		// Jika kedua penilai (pembimbing dan lapangan) telah mengisi, hitung dengan proporsi 60% : 40%
 		if hasPembimbing && hasLapangan && sumPembimbingBobot > 0 && sumLapanganBobot > 0 {
 			nilaiPemb := sumPembimbingNilai / sumPembimbingBobot
 			nilaiLap := sumLapanganNilai / sumLapanganBobot
@@ -67,9 +70,29 @@ func (c *defaultScoreCalculator) HitungProgram(jenisProgram string, items []Nila
 			nilaiAkhir := math.Round(raw*100) / 100
 			return nilaiAkhir, konversiHuruf(nilaiAkhir)
 		}
+
+	case JenisAM:
+		if avg, ok := hitungKomponenTertimbang(items, []string{
+			KomponenAMObservasiOrientasi,
+			KomponenAMMengajarNonMengajar,
+			KomponenAMPIPS,
+		}, []float64{1, 1, 1}, nil); ok {
+			nilaiAkhir := math.Round(avg*100) / 100
+			return nilaiAkhir, konversiHuruf(nilaiAkhir)
+		}
+
+	case JenisKKN:
+		if avg, ok := hitungKomponenTertimbang(items, []string{
+			KomponenKKNSikap,
+			KomponenKKNLaporanIndividu,
+			KomponenKKNUjianKelompok,
+		}, []float64{1, 2, 4}, inferKomponenKKN); ok {
+			nilaiAkhir := math.Round(avg*100) / 100
+			return nilaiAkhir, konversiHuruf(nilaiAkhir)
+		}
 	}
 
-	// Default fallback jika belum magang lengkap atau program AM / KKN
+	// Default fallback jika komponen belum lengkap atau program umum
 	var sumBobotNilai float64
 	var sumBobot float64
 
@@ -87,6 +110,53 @@ func (c *defaultScoreCalculator) HitungProgram(jenisProgram string, items []Nila
 
 	gradeHuruf := konversiHuruf(nilaiAkhir)
 	return nilaiAkhir, gradeHuruf
+}
+
+func inferKomponenKKN(item NilaiInstrumen) string {
+	switch item.RolePenilai {
+	case RoleTemanSejawat, RolePembimbingLapangan:
+		return KomponenKKNSikap
+	case RoleDosenPembimbing:
+		return KomponenKKNLaporanIndividu
+	case RoleDosenPenguji:
+		return KomponenKKNUjianKelompok
+	default:
+		return ""
+	}
+}
+
+func hitungKomponenTertimbang(items []NilaiInstrumen, order []string, weights []float64, infer func(NilaiInstrumen) string) (float64, bool) {
+	sumNilai := make(map[string]float64, len(order))
+	sumBobot := make(map[string]float64, len(order))
+
+	for _, item := range items {
+		komp := item.Komponen
+		if komp == "" && infer != nil {
+			komp = infer(item)
+		}
+		if komp == "" {
+			continue
+		}
+		sumNilai[komp] += item.Nilai * item.Bobot
+		sumBobot[komp] += item.Bobot
+	}
+
+	var totalWeighted float64
+	var totalWeight float64
+	for i, komp := range order {
+		bobot := sumBobot[komp]
+		if bobot <= 0 {
+			return 0, false
+		}
+		kompAvg := sumNilai[komp] / bobot
+		totalWeighted += kompAvg * weights[i]
+		totalWeight += weights[i]
+	}
+
+	if totalWeight <= 0 {
+		return 0, false
+	}
+	return totalWeighted / totalWeight, true
 }
 
 func konversiHuruf(nilai float64) string {

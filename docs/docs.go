@@ -3461,14 +3461,14 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "integer",
-                        "description": "Limit data per halaman",
-                        "name": "limit",
+                        "description": "Nomor halaman",
+                        "name": "page",
                         "in": "query"
                     },
                     {
                         "type": "integer",
-                        "description": "Offset data",
-                        "name": "offset",
+                        "description": "Limit data per halaman",
+                        "name": "limit",
                         "in": "query"
                     }
                 ],
@@ -7395,6 +7395,71 @@ const docTemplate = `{
                 }
             }
         },
+        "/pembimbing-lapangan": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "User"
+                ],
+                "summary": "Daftar pembimbing lapangan dengan paginasi",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Nomor halaman",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Limit data per halaman",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.ListResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/user.PembimbingLapanganDetail"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/httpx.AppError"
+                        }
+                    }
+                }
+            }
+        },
         "/pendaftaran": {
             "get": {
                 "security": [
@@ -10828,9 +10893,6 @@ const docTemplate = `{
                 "id_peserta_program": {
                     "type": "integer"
                 },
-                "is_verified": {
-                    "type": "boolean"
-                },
                 "jenis_dokumen": {
                     "type": "string"
                 },
@@ -10845,12 +10907,6 @@ const docTemplate = `{
                 },
                 "uploaded_at": {
                     "type": "string"
-                },
-                "verified_at": {
-                    "type": "string"
-                },
-                "verified_by": {
-                    "type": "integer"
                 }
             }
         },
@@ -11970,6 +12026,9 @@ const docTemplate = `{
                 "jenis_program": {
                     "type": "string"
                 },
+                "komponen": {
+                    "type": "string"
+                },
                 "nama_aspek": {
                     "type": "string"
                 },
@@ -11989,6 +12048,9 @@ const docTemplate = `{
                 },
                 "id_instrumen": {
                     "type": "integer"
+                },
+                "komponen": {
+                    "type": "string"
                 },
                 "nama_aspek": {
                     "type": "string"
@@ -12062,6 +12124,9 @@ const docTemplate = `{
                 "jenis_program": {
                     "type": "string"
                 },
+                "komponen": {
+                    "type": "string"
+                },
                 "nama_aspek": {
                     "type": "string"
                 },
@@ -12081,6 +12146,9 @@ const docTemplate = `{
                 },
                 "id_instrumen": {
                     "type": "integer"
+                },
+                "komponen": {
+                    "type": "string"
                 },
                 "nama_aspek": {
                     "type": "string"
@@ -12242,6 +12310,9 @@ const docTemplate = `{
                     "type": "number"
                 },
                 "jenis_program": {
+                    "type": "string"
+                },
+                "komponen": {
                     "type": "string"
                 },
                 "nama_aspek": {
@@ -12577,6 +12648,15 @@ const docTemplate = `{
                 "jabatan": {
                     "type": "string",
                     "maxLength": 100
+                },
+                "jenis": {
+                    "type": "string",
+                    "enum": [
+                        "mentor",
+                        "guru_pamong",
+                        "kepala_sekolah",
+                        "kepala_desa"
+                    ]
                 },
                 "kontak": {
                     "type": "string",
@@ -12983,6 +13063,7 @@ const docTemplate = `{
                     "enum": [
                         "mentor",
                         "guru_pamong",
+                        "kepala_sekolah",
                         "kepala_desa"
                     ]
                 },
@@ -13301,6 +13382,7 @@ const docTemplate = `{
                     "enum": [
                         "mentor",
                         "guru_pamong",
+                        "kepala_sekolah",
                         "kepala_desa"
                     ]
                 },

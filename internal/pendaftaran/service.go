@@ -528,13 +528,13 @@ func (s *pendaftaranService) AdminPenempatan(ctx context.Context, actor middlewa
 		return nil, httpx.Unprocessable("TEMPAT_TIDAK_VALID", "tempat program harus berjenis asistensi_mengajar dan aktif")
 	}
 
-	// b. Pembimbing lapangan harus berjenis guru_pamong dan milik tempat tersebut
+	// b. Pembimbing lapangan harus berjenis guru_pamong atau kepala_sekolah dan milik tempat tersebut
 	pl, err := s.repo.FindPembimbingLapangan(ctx, s.pool, req.IDPembimbingLapangan)
 	if err != nil {
 		return nil, fmt.Errorf("cek pembimbing lapangan: %w", err)
 	}
-	if pl == nil || pl.Jenis != "guru_pamong" || pl.IDTempatProgram != req.IDTempatProgram {
-		return nil, httpx.Unprocessable("PEMBIMBING_TIDAK_VALID", "pembimbing lapangan harus berjenis guru_pamong dan terdaftar pada sekolah penempatan terkait")
+	if pl == nil || (pl.Jenis != "guru_pamong" && pl.Jenis != "kepala_sekolah") || pl.IDTempatProgram != req.IDTempatProgram {
+		return nil, httpx.Unprocessable("PEMBIMBING_TIDAK_VALID", "pembimbing lapangan harus berjenis guru_pamong atau kepala_sekolah dan terdaftar pada sekolah penempatan terkait")
 	}
 
 	// 5. Update dalam transaksi dan jalankan percobaan transisi kesiapan

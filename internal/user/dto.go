@@ -146,7 +146,7 @@ type CreatePembimbingLapanganRequest struct {
 	Username        string  `json:"username" binding:"required,max=50"`
 	Email           string  `json:"email" binding:"required,email,max=100"`
 	Password        string  `json:"password" binding:"required,min=8"`
-	Jenis           string  `json:"jenis" binding:"required,oneof=mentor guru_pamong kepala_desa"`
+	Jenis           string  `json:"jenis" binding:"required,oneof=mentor guru_pamong kepala_sekolah kepala_desa"`
 	TempatProgramID int     `json:"id_tempat_program" binding:"required"`
 	Nama            string  `json:"nama" binding:"required,max=100"`
 	Jabatan         *string `json:"jabatan,omitempty" binding:"omitempty,max=100"`
@@ -154,7 +154,7 @@ type CreatePembimbingLapanganRequest struct {
 }
 
 type UpdatePembimbingLapanganRequest struct {
-	Jenis           string  `json:"jenis" binding:"required,oneof=mentor guru_pamong kepala_desa"`
+	Jenis           string  `json:"jenis" binding:"required,oneof=mentor guru_pamong kepala_sekolah kepala_desa"`
 	TempatProgramID int     `json:"id_tempat_program" binding:"required"`
 	Nama            string  `json:"nama" binding:"required,max=100"`
 	Jabatan         *string `json:"jabatan,omitempty" binding:"omitempty,max=100"`

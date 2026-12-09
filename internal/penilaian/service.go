@@ -79,6 +79,109 @@ func (s *service) runInTx(ctx context.Context, fn func(tx pgx.Tx) error) error {
 // CRUD INSTRUMEN PENILAIAN (Admin)
 // =========================================================================
 
+func validateInstrumenRoleAndKomponen(jenisProgram, role, komponen string) error {
+	switch role {
+	case RoleDosenPembimbing, RoleDosenPenguji, RolePembimbingLapangan:
+	case RoleTemanSejawat:
+		if jenisProgram != JenisKKN {
+			return httpx.Unprocessable("ROLE_PENILAI_TIDAK_VALID", "role teman_sejawat hanya berlaku untuk program kkn")
+		}
+	default:
+		return httpx.Unprocessable("ROLE_PENILAI_TIDAK_VALID", "role penilai harus dosen_pembimbing, dosen_penguji, pembimbing_lapangan, atau teman_sejawat")
+	}
+
+	if komponen == "" {
+		return nil
+	}
+
+	switch jenisProgram {
+	case JenisAM:
+		if komponen != KomponenAMObservasiOrientasi && komponen != KomponenAMMengajarNonMengajar && komponen != KomponenAMPIPS {
+			return httpx.Unprocessable("KOMPONEN_TIDAK_VALID", "komponen AM harus observasi_orientasi, mengajar_non_mengajar, atau pips")
+		}
+	case JenisKKN:
+		if komponen != KomponenKKNSikap && komponen != KomponenKKNLaporanIndividu && komponen != KomponenKKNUjianKelompok {
+			return httpx.Unprocessable("KOMPONEN_TIDAK_VALID", "komponen KKN harus sikap, laporan_individu, atau ujian_kelompok")
+		}
+	default:
+		return httpx.Unprocessable("KOMPONEN_TIDAK_VALID", "komponen hanya digunakan pada program asistensi_mengajar atau kkn")
+	}
+	return nil
+}
+
+func resolveRolePenilai(rel pendaftaran.Relation) (string, bool) {
+	switch rel {
+	case pendaftaran.RelPembimbing:
+		return RoleDosenPembimbing, true
+	case pendaftaran.RelPenguji:
+		return RoleDosenPenguji, true
+	case pendaftaran.RelLapangan:
+		return RolePembimbingLapangan, true
+	case pendaftaran.RelAnggotaKKN:
+		return RoleTemanSejawat, true
+	default:
+		return "", false
+	}
+}
+
+func (s *service) buildNilaiCalcItems(ctx context.Context, tx pgx.Tx, idPendaftaran int, programInstrumen []InstrumenPenilaian, allPenilaian []Penilaian) ([]NilaiInstrumen, string, error) {
+	penMap := make(map[string]Penilaian, len(allPenilaian))
+	peerNilaiByInstrumen := make(map[int][]float64)
+	for _, p := range allPenilaian {
+		key := fmt.Sprintf("%d_%d", p.IDInstrumen, p.IDPenilai)
+		penMap[key] = p
+		peerNilaiByInstrumen[p.IDInstrumen] = append(peerNilaiByInstrumen[p.IDInstrumen], p.Nilai)
+	}
+
+	nilaiCalcItems := make([]NilaiInstrumen, 0, len(programInstrumen))
+	for _, inst := range programInstrumen {
+		if inst.RolePenilai == RoleTemanSejawat {
+			scores := peerNilaiByInstrumen[inst.ID]
+			if len(scores) == 0 {
+				return nil, fmt.Sprintf("instrumen '%s' belum dinilai oleh teman sejawat", inst.NamaAspek), nil
+			}
+			var sum float64
+			for _, sc := range scores {
+				sum += sc
+			}
+			nilaiCalcItems = append(nilaiCalcItems, NilaiInstrumen{
+				IDInstrumen: inst.ID,
+				NamaAspek:   inst.NamaAspek,
+				RolePenilai: inst.RolePenilai,
+				Komponen:    inst.Komponen,
+				Bobot:       inst.Bobot,
+				Nilai:       sum / float64(len(scores)),
+			})
+			continue
+		}
+
+		expectedUID, err := s.repo.GetPenilaiUserIDByRole(ctx, tx, idPendaftaran, inst.RolePenilai)
+		if err != nil {
+			return nil, "", fmt.Errorf("ambil penilai role %s: %w", inst.RolePenilai, err)
+		}
+		if expectedUID == nil {
+			return nil, fmt.Sprintf("penilai untuk role %s belum ditugaskan pada pendaftaran ini", inst.RolePenilai), nil
+		}
+
+		key := fmt.Sprintf("%d_%d", inst.ID, *expectedUID)
+		val, ok := penMap[key]
+		if !ok {
+			return nil, fmt.Sprintf("instrumen '%s' belum dinilai oleh penilai berwenang (%s)", inst.NamaAspek, inst.RolePenilai), nil
+		}
+
+		nilaiCalcItems = append(nilaiCalcItems, NilaiInstrumen{
+			IDInstrumen: inst.ID,
+			NamaAspek:   inst.NamaAspek,
+			RolePenilai: inst.RolePenilai,
+			Komponen:    inst.Komponen,
+			Bobot:       inst.Bobot,
+			Nilai:       val.Nilai,
+		})
+	}
+
+	return nilaiCalcItems, "", nil
+}
+
 func (s *service) CreateInstrumen(ctx context.Context, actor middleware.Actor, req CreateInstrumenRequest, ip, ua string) (*InstrumenResponse, error) {
 	jenis := strings.TrimSpace(req.JenisProgram)
 	if jenis != JenisMagang && jenis != JenisAM && jenis != JenisKKN {
@@ -86,8 +189,9 @@ func (s *service) CreateInstrumen(ctx context.Context, actor middleware.Actor, r
 	}
 
 	role := strings.TrimSpace(req.RolePenilai)
-	if role != RoleDosenPembimbing && role != RoleDosenPenguji && role != RolePembimbingLapangan {
-		return nil, httpx.Unprocessable("ROLE_PENILAI_TIDAK_VALID", "role penilai harus dosen_pembimbing, dosen_penguji, atau pembimbing_lapangan")
+	komponen := strings.TrimSpace(req.Komponen)
+	if err := validateInstrumenRoleAndKomponen(jenis, role, komponen); err != nil {
+		return nil, err
 	}
 
 	nama := strings.TrimSpace(req.NamaAspek)
@@ -104,6 +208,7 @@ func (s *service) CreateInstrumen(ctx context.Context, actor middleware.Actor, r
 		NamaAspek:    nama,
 		Bobot:        req.Bobot,
 		RolePenilai:  role,
+		Komponen:     komponen,
 	}
 
 	if err := s.repo.CreateInstrumen(ctx, s.pool, item); err != nil {
@@ -120,6 +225,7 @@ func (s *service) CreateInstrumen(ctx context.Context, actor middleware.Actor, r
 		NamaAspek:    item.NamaAspek,
 		Bobot:        item.Bobot,
 		RolePenilai:  item.RolePenilai,
+		Komponen:     item.Komponen,
 	}, nil
 }
 
@@ -138,6 +244,7 @@ func (s *service) GetInstrumen(ctx context.Context, id int) (*InstrumenResponse,
 		NamaAspek:    item.NamaAspek,
 		Bobot:        item.Bobot,
 		RolePenilai:  item.RolePenilai,
+		Komponen:     item.Komponen,
 	}, nil
 }
 
@@ -159,11 +266,15 @@ func (s *service) UpdateInstrumen(ctx context.Context, actor middleware.Actor, i
 	}
 
 	if req.RolePenilai != nil {
-		role := strings.TrimSpace(*req.RolePenilai)
-		if role != RoleDosenPembimbing && role != RoleDosenPenguji && role != RolePembimbingLapangan {
-			return nil, httpx.Unprocessable("ROLE_PENILAI_TIDAK_VALID", "role penilai harus dosen_pembimbing, dosen_penguji, atau pembimbing_lapangan")
-		}
-		item.RolePenilai = role
+		item.RolePenilai = strings.TrimSpace(*req.RolePenilai)
+	}
+
+	if req.Komponen != nil {
+		item.Komponen = strings.TrimSpace(*req.Komponen)
+	}
+
+	if err := validateInstrumenRoleAndKomponen(item.JenisProgram, item.RolePenilai, item.Komponen); err != nil {
+		return nil, err
 	}
 
 	if req.NamaAspek != nil {
@@ -195,6 +306,7 @@ func (s *service) UpdateInstrumen(ctx context.Context, actor middleware.Actor, i
 		NamaAspek:    item.NamaAspek,
 		Bobot:        item.Bobot,
 		RolePenilai:  item.RolePenilai,
+		Komponen:     item.Komponen,
 	}, nil
 }
 
@@ -232,6 +344,7 @@ func (s *service) ListInstrumen(ctx context.Context, jenisProgram, rolePenilai s
 			NamaAspek:    it.NamaAspek,
 			Bobot:        it.Bobot,
 			RolePenilai:  it.RolePenilai,
+			Komponen:     it.Komponen,
 		}
 	}
 	return resp, nil
@@ -261,9 +374,9 @@ func (s *service) GetFormPenilaian(ctx context.Context, actor middleware.Actor, 
 		return nil, err
 	}
 
-	rolePenilai := string(rel)
-	if rolePenilai != RoleDosenPembimbing && rolePenilai != RoleDosenPenguji && rolePenilai != RolePembimbingLapangan {
-		return nil, httpx.Forbidden("AKSES_DITOLAK", "hanya penilai sah (dosen pembimbing, penguji, atau pembimbing lapangan) yang dapat mengakses form penilaian")
+	rolePenilai, ok := resolveRolePenilai(rel)
+	if !ok {
+		return nil, httpx.Forbidden("AKSES_DITOLAK", "hanya penilai sah (dosen pembimbing, penguji, pembimbing lapangan, atau teman sejawat KKN) yang dapat mengakses form penilaian")
 	}
 
 	// 2. Ambil info pendaftaran
@@ -314,6 +427,7 @@ func (s *service) GetFormPenilaian(ctx context.Context, actor middleware.Actor, 
 			NamaAspek:    inst.NamaAspek,
 			Bobot:        inst.Bobot,
 			RolePenilai:  inst.RolePenilai,
+			Komponen:     inst.Komponen,
 			Nilai:        nilaiPtr,
 			Catatan:      catatanPtr,
 			SudahDinilai: sudah,
@@ -342,8 +456,8 @@ func (s *service) SubmitPenilaian(ctx context.Context, actor middleware.Actor, i
 		return nil, err
 	}
 
-	rolePenilai := string(rel)
-	if rolePenilai != RoleDosenPembimbing && rolePenilai != RoleDosenPenguji && rolePenilai != RolePembimbingLapangan {
+	rolePenilai, ok := resolveRolePenilai(rel)
+	if !ok {
 		return nil, httpx.Forbidden("PENILAI_TIDAK_SAH", "hanya penilai sah yang dapat mengirimkan penilaian")
 	}
 
@@ -371,12 +485,18 @@ func (s *service) SubmitPenilaian(ctx context.Context, actor middleware.Actor, i
 		}
 
 		// 4. Pastikan penilai adalah user sah untuk role tersebut pada peserta ini (BR-15)
-		validUserID, err := s.repo.GetPenilaiUserIDByRole(ctx, tx, idPendaftaran, rolePenilai)
-		if err != nil {
-			return fmt.Errorf("validasi user penilai: %w", err)
-		}
-		if validUserID == nil || *validUserID != actor.UserID {
-			return httpx.Forbidden("PENILAI_TIDAK_SAH", "anda bukan penilai yang ditugaskan untuk pendaftaran ini")
+		if rolePenilai == RoleTemanSejawat {
+			if peserta.JenisProgram != JenisKKN {
+				return httpx.Forbidden("PENILAI_TIDAK_SAH", "penilaian teman sejawat hanya berlaku untuk program KKN")
+			}
+		} else {
+			validUserID, err := s.repo.GetPenilaiUserIDByRole(ctx, tx, idPendaftaran, rolePenilai)
+			if err != nil {
+				return fmt.Errorf("validasi user penilai: %w", err)
+			}
+			if validUserID == nil || *validUserID != actor.UserID {
+				return httpx.Forbidden("PENILAI_TIDAK_SAH", "anda bukan penilai yang ditugaskan untuk pendaftaran ini")
+			}
 		}
 
 		// 5. Validasi dan upsert setiap item penilaian
@@ -439,44 +559,12 @@ func (s *service) SubmitPenilaian(ctx context.Context, actor middleware.Actor, i
 			return fmt.Errorf("ambil seluruh penilaian peserta: %w", err)
 		}
 
-		// Map penilaian berdasarkan (id_instrumen, id_penilai)
-		penMap := make(map[string]Penilaian)
-		for _, p := range allPenilaian {
-			key := fmt.Sprintf("%d_%d", p.IDInstrumen, p.IDPenilai)
-			penMap[key] = p
+		nilaiCalcItems, missingMsg, err := s.buildNilaiCalcItems(ctx, tx, idPendaftaran, programInstrumen, allPenilaian)
+		if err != nil {
+			return err
 		}
 
-		// Periksa setiap instrumen program apakah sudah diisi oleh penilai sah masing-masing
-		semuaLengkap := true
-		nilaiCalcItems := make([]NilaiInstrumen, 0, len(programInstrumen))
-
-		for _, inst := range programInstrumen {
-			expectedUID, err := s.repo.GetPenilaiUserIDByRole(ctx, tx, idPendaftaran, inst.RolePenilai)
-			if err != nil {
-				return fmt.Errorf("ambil penilai role %s: %w", inst.RolePenilai, err)
-			}
-			if expectedUID == nil {
-				semuaLengkap = false
-				break
-			}
-
-			key := fmt.Sprintf("%d_%d", inst.ID, *expectedUID)
-			val, ok := penMap[key]
-			if !ok {
-				semuaLengkap = false
-				break
-			}
-
-			nilaiCalcItems = append(nilaiCalcItems, NilaiInstrumen{
-				IDInstrumen: inst.ID,
-				NamaAspek:   inst.NamaAspek,
-				RolePenilai: inst.RolePenilai,
-				Bobot:       inst.Bobot,
-				Nilai:       val.Nilai,
-			})
-		}
-
-		if semuaLengkap {
+		if missingMsg == "" {
 			// BR-11: Hitung dan simpan nilai_akhir dan grade_huruf
 			nilaiAkhir, gradeHuruf := s.calculator.HitungProgram(peserta.JenisProgram, nilaiCalcItems)
 			if err := s.repo.UpdateNilaiAkhir(ctx, tx, idPendaftaran, nilaiAkhir, gradeHuruf); err != nil {
@@ -540,6 +628,7 @@ func (s *service) GetNilai(ctx context.Context, actor middleware.Actor, idPendaf
 			NamaAspek:    d.NamaAspek,
 			Bobot:        d.Bobot,
 			RolePenilai:  d.RolePenilai,
+			Komponen:     d.Komponen,
 			Nilai:        d.Nilai,
 			Catatan:      d.Catatan,
 			NamaPenilai:  d.NamaPenilai,
@@ -591,35 +680,12 @@ func (s *service) HitungNilaiManual(ctx context.Context, actor middleware.Actor,
 			return fmt.Errorf("ambil seluruh penilaian peserta: %w", err)
 		}
 
-		penMap := make(map[string]Penilaian)
-		for _, p := range allPenilaian {
-			key := fmt.Sprintf("%d_%d", p.IDInstrumen, p.IDPenilai)
-			penMap[key] = p
+		nilaiCalcItems, missingMsg, err := s.buildNilaiCalcItems(ctx, tx, idPendaftaran, programInstrumen, allPenilaian)
+		if err != nil {
+			return err
 		}
-
-		nilaiCalcItems := make([]NilaiInstrumen, 0, len(programInstrumen))
-		for _, inst := range programInstrumen {
-			expectedUID, err := s.repo.GetPenilaiUserIDByRole(ctx, tx, idPendaftaran, inst.RolePenilai)
-			if err != nil {
-				return fmt.Errorf("ambil penilai role %s: %w", inst.RolePenilai, err)
-			}
-			if expectedUID == nil {
-				return httpx.Unprocessable("PENILAIAN_BELUM_LENGKAP", fmt.Sprintf("penilai untuk role %s belum ditugaskan pada pendaftaran ini", inst.RolePenilai))
-			}
-
-			key := fmt.Sprintf("%d_%d", inst.ID, *expectedUID)
-			val, ok := penMap[key]
-			if !ok {
-				return httpx.Unprocessable("PENILAIAN_BELUM_LENGKAP", fmt.Sprintf("instrumen '%s' belum dinilai oleh penilai berwenang (%s)", inst.NamaAspek, inst.RolePenilai))
-			}
-
-			nilaiCalcItems = append(nilaiCalcItems, NilaiInstrumen{
-				IDInstrumen: inst.ID,
-				NamaAspek:   inst.NamaAspek,
-				RolePenilai: inst.RolePenilai,
-				Bobot:       inst.Bobot,
-				Nilai:       val.Nilai,
-			})
+		if missingMsg != "" {
+			return httpx.Unprocessable("PENILAIAN_BELUM_LENGKAP", missingMsg)
 		}
 
 		nilaiAkhir, gradeHuruf := s.calculator.HitungProgram(peserta.JenisProgram, nilaiCalcItems)

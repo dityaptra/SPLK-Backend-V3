@@ -211,29 +211,50 @@ func seedSampleData(ctx context.Context, tx pgx.Tx) error {
 	}
 
 	// 15. Instrumen Penilaian
-	idInstMagangDospem1, err := ensureInstrumen(ctx, tx, "magang", "Penguasaan Materi & Teknis", 50.00, "dosen_pembimbing")
+	idInstMagangDospem1, err := ensureInstrumen(ctx, tx, "magang", "Penguasaan Materi & Teknis", 50.00, "dosen_pembimbing", "")
 	if err != nil {
 		return err
 	}
-	idInstMagangDospem2, err := ensureInstrumen(ctx, tx, "magang", "Laporan & Presentasi", 50.00, "dosen_pembimbing")
+	idInstMagangDospem2, err := ensureInstrumen(ctx, tx, "magang", "Laporan & Presentasi", 50.00, "dosen_pembimbing", "")
 	if err != nil {
 		return err
 	}
-	idInstMagangMentor1, err := ensureInstrumen(ctx, tx, "magang", "Disiplin & Etika Kerja", 50.00, "pembimbing_lapangan")
+	idInstMagangMentor1, err := ensureInstrumen(ctx, tx, "magang", "Disiplin & Etika Kerja", 50.00, "pembimbing_lapangan", "")
 	if err != nil {
 		return err
 	}
-	idInstMagangMentor2, err := ensureInstrumen(ctx, tx, "magang", "Kualitas Hasil Pekerjaan", 50.00, "pembimbing_lapangan")
+	idInstMagangMentor2, err := ensureInstrumen(ctx, tx, "magang", "Kualitas Hasil Pekerjaan", 50.00, "pembimbing_lapangan", "")
 	if err != nil {
 		return err
 	}
-	if _, err := ensureInstrumen(ctx, tx, "asistensi_mengajar", "Perencanaan & Pelaksanaan Mengajar", 100.00, "dosen_pembimbing"); err != nil {
+	if _, err := ensureInstrumen(ctx, tx, "asistensi_mengajar", "Observasi & Orientasi (Dosen)", 50.00, "dosen_pembimbing", "observasi_orientasi"); err != nil {
 		return err
 	}
-	if _, err := ensureInstrumen(ctx, tx, "asistensi_mengajar", "Kinerja di Sekolah", 100.00, "pembimbing_lapangan"); err != nil {
+	if _, err := ensureInstrumen(ctx, tx, "asistensi_mengajar", "Observasi & Orientasi (Guru)", 50.00, "pembimbing_lapangan", "observasi_orientasi"); err != nil {
 		return err
 	}
-	if _, err := ensureInstrumen(ctx, tx, "kkn", "Pelaksanaan Program Kerja Desa", 100.00, "dosen_pembimbing"); err != nil {
+	if _, err := ensureInstrumen(ctx, tx, "asistensi_mengajar", "Mengajar & Non-Mengajar (Dosen)", 50.00, "dosen_pembimbing", "mengajar_non_mengajar"); err != nil {
+		return err
+	}
+	if _, err := ensureInstrumen(ctx, tx, "asistensi_mengajar", "Mengajar & Non-Mengajar (Guru)", 50.00, "pembimbing_lapangan", "mengajar_non_mengajar"); err != nil {
+		return err
+	}
+	if _, err := ensureInstrumen(ctx, tx, "asistensi_mengajar", "PIPS (Dosen)", 50.00, "dosen_pembimbing", "pips"); err != nil {
+		return err
+	}
+	if _, err := ensureInstrumen(ctx, tx, "asistensi_mengajar", "PIPS (Kepala Sekolah)", 50.00, "pembimbing_lapangan", "pips"); err != nil {
+		return err
+	}
+	if _, err := ensureInstrumen(ctx, tx, "kkn", "Sikap & Kerjasama (Teman Sejawat)", 50.00, "teman_sejawat", "sikap"); err != nil {
+		return err
+	}
+	if _, err := ensureInstrumen(ctx, tx, "kkn", "Sikap & Pengabdian (Kepala Desa)", 50.00, "pembimbing_lapangan", "sikap"); err != nil {
+		return err
+	}
+	if _, err := ensureInstrumen(ctx, tx, "kkn", "Laporan Individu", 100.00, "dosen_pembimbing", "laporan_individu"); err != nil {
+		return err
+	}
+	if _, err := ensureInstrumen(ctx, tx, "kkn", "Ujian Kelompok", 100.00, "dosen_penguji", "ujian_kelompok"); err != nil {
 		return err
 	}
 
@@ -545,7 +566,7 @@ func ensureDokumen(ctx context.Context, tx pgx.Tx, pesertaID, kelompokID *int, j
 	return err
 }
 
-func ensureInstrumen(ctx context.Context, tx pgx.Tx, jenis, namaAspek string, bobot float64, rolePenilai string) (int, error) {
+func ensureInstrumen(ctx context.Context, tx pgx.Tx, jenis, namaAspek string, bobot float64, rolePenilai, komponen string) (int, error) {
 	var id int
 	err := tx.QueryRow(ctx, `SELECT id FROM instrumen_penilaian WHERE jenis_program = $1 AND nama_aspek = $2 AND role_penilai = $3`, jenis, namaAspek, rolePenilai).Scan(&id)
 	if err == nil {
@@ -555,10 +576,10 @@ func ensureInstrumen(ctx context.Context, tx pgx.Tx, jenis, namaAspek string, bo
 		return 0, err
 	}
 	err = tx.QueryRow(ctx, `
-		INSERT INTO instrumen_penilaian (jenis_program, nama_aspek, bobot, role_penilai)
-		VALUES ($1, $2, $3, $4)
+		INSERT INTO instrumen_penilaian (jenis_program, nama_aspek, bobot, role_penilai, komponen)
+		VALUES ($1, $2, $3, $4, NULLIF($5, ''))
 		RETURNING id
-	`, jenis, namaAspek, bobot, rolePenilai).Scan(&id)
+	`, jenis, namaAspek, bobot, rolePenilai, komponen).Scan(&id)
 	return id, err
 }
 

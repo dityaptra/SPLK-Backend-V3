@@ -29,6 +29,12 @@ func TestPembimbingMatchValidation(t *testing.T) {
 				expectSuccess:   true,
 			},
 			{
+				name:            "Kepala Sekolah cocok dengan Asistensi Mengajar",
+				jenisPembimbing: tempat.PembimbingKepalaSekolah,
+				jenisProgram:    tempat.ProgramAsistensiMengajar,
+				expectSuccess:   true,
+			},
+			{
 				name:            "Kepala Desa cocok dengan KKN",
 				jenisPembimbing: tempat.PembimbingKepalaDesa,
 				jenisProgram:    tempat.ProgramKKN,
@@ -43,6 +49,12 @@ func TestPembimbingMatchValidation(t *testing.T) {
 			{
 				name:            "Guru Pamong TIDAK cocok dengan Magang",
 				jenisPembimbing: tempat.PembimbingGuruPamong,
+				jenisProgram:    tempat.ProgramMagang,
+				expectSuccess:   false,
+			},
+			{
+				name:            "Kepala Sekolah TIDAK cocok dengan Magang",
+				jenisPembimbing: tempat.PembimbingKepalaSekolah,
 				jenisProgram:    tempat.ProgramMagang,
 				expectSuccess:   false,
 			},
@@ -80,6 +92,7 @@ func TestPembimbingMatchValidation(t *testing.T) {
 
 		assert.True(t, tempat.IsValidPembimbingJenis("mentor"))
 		assert.True(t, tempat.IsValidPembimbingJenis("guru_pamong"))
+		assert.True(t, tempat.IsValidPembimbingJenis("kepala_sekolah"))
 		assert.True(t, tempat.IsValidPembimbingJenis("kepala_desa"))
 		assert.False(t, tempat.IsValidPembimbingJenis("dosen"))
 	})

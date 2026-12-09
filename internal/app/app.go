@@ -182,6 +182,7 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, logger *slog.Logger) *gin
 		// Rute Terautentikasi /api/v1/ (Akademik, Tempat, Periode, Pendaftaran, Dokumen, KKN, Jurnal, Logbook, & Penilaian)
 		authGroupGeneral := apiV1.Group("", authMiddleware)
 		{
+			user.RegisterAuthRoutes(authGroupGeneral, userHandler)
 			akademik.RegisterRoutes(nil, authGroupGeneral, akademikHandler)
 			tempat.RegisterRoutes(nil, authGroupGeneral, tempatHandler)
 			periode.RegisterRoutes(nil, authGroupGeneral, periodeHandler)
@@ -223,6 +224,7 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, logger *slog.Logger) *gin
 		// /tempat-program, /periode, /pendaftaran, /dokumen, /fakultas, /jurusan, /program-studi, /kkn, /jurnal, /logbook, /penilaian langsung
 		authDirectGeneral := router.Group("", authMiddleware)
 		{
+			user.RegisterAuthRoutes(authDirectGeneral, userHandler)
 			akademik.RegisterRoutes(nil, authDirectGeneral, akademikHandler)
 			tempat.RegisterRoutes(nil, authDirectGeneral, tempatHandler)
 			periode.RegisterRoutes(nil, authDirectGeneral, periodeHandler)

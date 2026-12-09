@@ -770,6 +770,7 @@ func TestPenempatanMagang_BusinessRules(t *testing.T) {
 
 		repo.pembimbingLaps[10] = &pendaftaran.PembimbingLapanganCheck{ID: 10, Jenis: "mentor", IDTempatProgram: 1}
 		repo.pembimbingLaps[20] = &pendaftaran.PembimbingLapanganCheck{ID: 20, Jenis: "guru_pamong", IDTempatProgram: 2}
+		repo.pembimbingLaps[22] = &pendaftaran.PembimbingLapanganCheck{ID: 22, Jenis: "kepala_sekolah", IDTempatProgram: 2}
 		repo.pembimbingLaps[30] = &pendaftaran.PembimbingLapanganCheck{ID: 30, Jenis: "mentor", IDTempatProgram: 3} // milik tempat 3
 
 		// Setup pendaftaran magang
@@ -1053,6 +1054,7 @@ func TestAdminPenempatan_BusinessRules(t *testing.T) {
 		// Setup master pembimbing lapangan
 		repo.pembimbingLaps[10] = &pendaftaran.PembimbingLapanganCheck{ID: 10, Jenis: "mentor", IDTempatProgram: 1}
 		repo.pembimbingLaps[20] = &pendaftaran.PembimbingLapanganCheck{ID: 20, Jenis: "guru_pamong", IDTempatProgram: 2}
+		repo.pembimbingLaps[22] = &pendaftaran.PembimbingLapanganCheck{ID: 22, Jenis: "kepala_sekolah", IDTempatProgram: 2}
 		repo.pembimbingLaps[21] = &pendaftaran.PembimbingLapanganCheck{ID: 21, Jenis: "mentor", IDTempatProgram: 2}      // bukan guru_pamong
 		repo.pembimbingLaps[40] = &pendaftaran.PembimbingLapanganCheck{ID: 40, Jenis: "guru_pamong", IDTempatProgram: 4} // milik sekolah 4
 
@@ -1167,6 +1169,18 @@ func TestAdminPenempatan_BusinessRules(t *testing.T) {
 		require.True(t, errors.As(err, &appErr))
 		assert.Equal(t, 422, appErr.HTTPStatus)
 		assert.Equal(t, "PEMBIMBING_TIDAK_VALID", appErr.Code)
+	})
+
+	t.Run("BR-05: sukses penempatan AM dengan pembimbing kepala_sekolah", func(t *testing.T) {
+		repo, svc := setupTest()
+		res, err := svc.AdminPenempatan(ctx, actorAdmin, 2, pendaftaran.AdminPenempatanRequest{
+			IDTempatProgram:      2,
+			IDPembimbingLapangan: 22, // kepala_sekolah
+		})
+		require.NoError(t, err)
+		require.NotNil(t, res)
+		assert.Equal(t, ptrInt(2), repo.pesertas[2].IDTempatProgram)
+		assert.Equal(t, ptrInt(22), repo.pesertas[2].IDPembimbingLapangan)
 	})
 
 	t.Run("gagal: pendaftaran peserta magang ditolak pada endpoint penempatan admin (422)", func(t *testing.T) {

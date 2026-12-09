@@ -14,9 +14,6 @@ type DokumenResponse struct {
 	MimeType         string     `json:"mime_type"`
 	DiunggahOleh     int        `json:"diunggah_oleh"`
 	UploadedAt       time.Time  `json:"uploaded_at"`
-	IsVerified       bool       `json:"is_verified"`
-	VerifiedBy       *int       `json:"verified_by,omitempty"`
-	VerifiedAt       *time.Time `json:"verified_at,omitempty"`
 }
 
 // ToDokumenResponse mengubah entitas model Dokumen menjadi DokumenResponse aman.
@@ -31,9 +28,6 @@ func ToDokumenResponse(d Dokumen) DokumenResponse {
 		MimeType:         d.MimeType,
 		DiunggahOleh:     d.DiunggahOleh,
 		UploadedAt:       d.UploadedAt,
-		IsVerified:       d.IsVerified,
-		VerifiedBy:       d.VerifiedBy,
-		VerifiedAt:       d.VerifiedAt,
 	}
 }
 

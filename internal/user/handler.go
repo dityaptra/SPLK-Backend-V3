@@ -515,12 +515,13 @@ func (h *Handler) GetPembimbingLapanganByID(c *gin.Context) {
 // @Tags User
 // @Security BearerAuth
 // @Produce json
+// @Param page query int false "Nomor halaman"
 // @Param limit query int false "Limit data per halaman"
-// @Param offset query int false "Offset data"
 // @Success 200 {object} httpx.ListResponse{data=[]PembimbingLapanganDetail}
 // @Failure 401 {object} httpx.AppError
 // @Failure 403 {object} httpx.AppError
 // @Router /admin/pembimbing-lapangan [get]
+// @Router /pembimbing-lapangan [get]
 func (h *Handler) ListPembimbingLapangan(c *gin.Context) {
 	p := httpx.ParsePagination(c)
 	items, meta, err := h.svc.ListPembimbingLapangan(c.Request.Context(), p)

@@ -146,4 +146,32 @@ func TestScoreCalculator_TableDriven(t *testing.T) {
 			assert.Equal(t, tt.expectedHuruf, huruf)
 		})
 	}
+
+	t.Run("AM: (Observasi & Orientasi + Mengajar & Non-Mengajar + PIPS) / 3", func(t *testing.T) {
+		items := []penilaian.NilaiInstrumen{
+			{IDInstrumen: 1, RolePenilai: penilaian.RoleDosenPembimbing, Komponen: penilaian.KomponenAMObservasiOrientasi, Bobot: 50, Nilai: 80},
+			{IDInstrumen: 2, RolePenilai: penilaian.RolePembimbingLapangan, Komponen: penilaian.KomponenAMObservasiOrientasi, Bobot: 50, Nilai: 90}, // avg = 85
+			{IDInstrumen: 3, RolePenilai: penilaian.RoleDosenPembimbing, Komponen: penilaian.KomponenAMMengajarNonMengajar, Bobot: 60, Nilai: 90},
+			{IDInstrumen: 4, RolePenilai: penilaian.RolePembimbingLapangan, Komponen: penilaian.KomponenAMMengajarNonMengajar, Bobot: 40, Nilai: 80}, // avg = 86
+			{IDInstrumen: 5, RolePenilai: penilaian.RoleDosenPembimbing, Komponen: penilaian.KomponenAMPIPS, Bobot: 50, Nilai: 70},
+			{IDInstrumen: 6, RolePenilai: penilaian.RolePembimbingLapangan, Komponen: penilaian.KomponenAMPIPS, Bobot: 50, Nilai: 90}, // avg = 80
+		}
+		// (85 + 86 + 80) / 3 = 83.67
+		nilai, huruf := calc.HitungProgram(penilaian.JenisAM, items)
+		assert.InDelta(t, 83.67, nilai, 0.01)
+		assert.Equal(t, "B", huruf)
+	})
+
+	t.Run("KKN: (Sikap*1 + Laporan Individu*2 + Ujian Kelompok*4) / 7", func(t *testing.T) {
+		items := []penilaian.NilaiInstrumen{
+			{IDInstrumen: 1, RolePenilai: penilaian.RoleTemanSejawat, Komponen: penilaian.KomponenKKNSikap, Bobot: 50, Nilai: 80},
+			{IDInstrumen: 2, RolePenilai: penilaian.RolePembimbingLapangan, Komponen: penilaian.KomponenKKNSikap, Bobot: 50, Nilai: 90}, // sikap = 85
+			{IDInstrumen: 3, RolePenilai: penilaian.RoleDosenPembimbing, Komponen: penilaian.KomponenKKNLaporanIndividu, Bobot: 100, Nilai: 90}, // laporan = 90
+			{IDInstrumen: 4, RolePenilai: penilaian.RoleDosenPenguji, Komponen: penilaian.KomponenKKNUjianKelompok, Bobot: 100, Nilai: 84}, // ujian = 84
+		}
+		// (85*1 + 90*2 + 84*4) / 7 = (85 + 180 + 336) / 7 = 601 / 7 = 85.86
+		nilai, huruf := calc.HitungProgram(penilaian.JenisKKN, items)
+		assert.InDelta(t, 85.86, nilai, 0.01)
+		assert.Equal(t, "A", huruf)
+	})
 }

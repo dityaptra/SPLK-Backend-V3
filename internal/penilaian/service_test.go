@@ -545,6 +545,72 @@ func TestPenilaian_BusinessRules(t *testing.T) {
 		assert.Equal(t, "B", *res2.GradeHuruf)
 	})
 
+	t.Run("KKN: Teman Sejawat (lebih dari 1 penilai) dirata-ratakan lalu dihitung (Sikap*1 + Laporan*2 + Ujian*4)/7", func(t *testing.T) {
+		repo := newMockPenilaianRepo()
+		accessSvc := newMockAccessService()
+		svc := penilaian.NewService(nil, repo, accessSvc, nil, nil)
+		ctx := context.Background()
+
+		pesertaID := 20
+		idDosen := 110
+		idPenguji := 111
+		idKades := 112
+		repo.pesertas[pesertaID] = &penilaian.PesertaPenilaianInfo{
+			ID:                   pesertaID,
+			IDMahasiswa:          1,
+			JenisProgram:         penilaian.JenisKKN,
+			Status:               pendaftaran.StatusSelesai,
+			IDDosenPembimbing:    &idDosen,
+			IDDosenPenguji:       &idPenguji,
+			IDPembimbingLapangan: &idKades,
+		}
+
+		actorPeer1 := middleware.Actor{UserID: 301, Roles: []string{"mahasiswa"}}
+		actorPeer2 := middleware.Actor{UserID: 302, Roles: []string{"mahasiswa"}}
+		actorDospem := middleware.Actor{UserID: 303, Roles: []string{"dosen"}}
+		actorPenguji := middleware.Actor{UserID: 304, Roles: []string{"dosen"}}
+		actorKades := middleware.Actor{UserID: 305, Roles: []string{"pembimbing_lapangan"}}
+
+		accessSvc.relations[fmt.Sprintf("%d_%d", actorPeer1.UserID, pesertaID)] = pendaftaran.RelAnggotaKKN
+		accessSvc.relations[fmt.Sprintf("%d_%d", actorPeer2.UserID, pesertaID)] = pendaftaran.RelAnggotaKKN
+		accessSvc.relations[fmt.Sprintf("%d_%d", actorDospem.UserID, pesertaID)] = pendaftaran.RelPembimbing
+		accessSvc.relations[fmt.Sprintf("%d_%d", actorPenguji.UserID, pesertaID)] = pendaftaran.RelPenguji
+		accessSvc.relations[fmt.Sprintf("%d_%d", actorKades.UserID, pesertaID)] = pendaftaran.RelLapangan
+
+		repo.userRoles[fmt.Sprintf("%d_%s", pesertaID, penilaian.RoleDosenPembimbing)] = actorDospem.UserID
+		repo.userRoles[fmt.Sprintf("%d_%s", pesertaID, penilaian.RoleDosenPenguji)] = actorPenguji.UserID
+		repo.userRoles[fmt.Sprintf("%d_%s", pesertaID, penilaian.RolePembimbingLapangan)] = actorKades.UserID
+
+		repo.instrumens[1] = &penilaian.InstrumenPenilaian{ID: 1, JenisProgram: penilaian.JenisKKN, NamaAspek: "Sikap Teman Sejawat", Bobot: 50, RolePenilai: penilaian.RoleTemanSejawat, Komponen: penilaian.KomponenKKNSikap}
+		repo.instrumens[2] = &penilaian.InstrumenPenilaian{ID: 2, JenisProgram: penilaian.JenisKKN, NamaAspek: "Sikap Kepala Desa", Bobot: 50, RolePenilai: penilaian.RolePembimbingLapangan, Komponen: penilaian.KomponenKKNSikap}
+		repo.instrumens[3] = &penilaian.InstrumenPenilaian{ID: 3, JenisProgram: penilaian.JenisKKN, NamaAspek: "Laporan Individu", Bobot: 100, RolePenilai: penilaian.RoleDosenPembimbing, Komponen: penilaian.KomponenKKNLaporanIndividu}
+		repo.instrumens[4] = &penilaian.InstrumenPenilaian{ID: 4, JenisProgram: penilaian.JenisKKN, NamaAspek: "Ujian Kelompok", Bobot: 100, RolePenilai: penilaian.RoleDosenPenguji, Komponen: penilaian.KomponenKKNUjianKelompok}
+
+		// Peer 1 (80) dan Peer 2 (90) -> rata-rata teman sejawat = 85
+		n1, n2 := 80.0, 90.0
+		_, err := svc.SubmitPenilaian(ctx, actorPeer1, pesertaID, penilaian.SubmitPenilaianRequest{Items: []penilaian.SubmitPenilaianItem{{IDInstrumen: 1, Nilai: &n1}}}, "127.0.0.1", "test")
+		require.NoError(t, err)
+		_, err = svc.SubmitPenilaian(ctx, actorPeer2, pesertaID, penilaian.SubmitPenilaianRequest{Items: []penilaian.SubmitPenilaianItem{{IDInstrumen: 1, Nilai: &n2}}}, "127.0.0.1", "test")
+		require.NoError(t, err)
+
+		// Kepala desa (85) -> komponen sikap = (85*50 + 85*50)/100 = 85
+		nKades := 85.0
+		_, err = svc.SubmitPenilaian(ctx, actorKades, pesertaID, penilaian.SubmitPenilaianRequest{Items: []penilaian.SubmitPenilaianItem{{IDInstrumen: 2, Nilai: &nKades}}}, "127.0.0.1", "test")
+		require.NoError(t, err)
+
+		// Dospem (90), Penguji (84) -> (85*1 + 90*2 + 84*4)/7 = 85.86 (A)
+		nDospem, nPenguji := 90.0, 84.0
+		_, err = svc.SubmitPenilaian(ctx, actorDospem, pesertaID, penilaian.SubmitPenilaianRequest{Items: []penilaian.SubmitPenilaianItem{{IDInstrumen: 3, Nilai: &nDospem}}}, "127.0.0.1", "test")
+		require.NoError(t, err)
+		resFinal, err := svc.SubmitPenilaian(ctx, actorPenguji, pesertaID, penilaian.SubmitPenilaianRequest{Items: []penilaian.SubmitPenilaianItem{{IDInstrumen: 4, Nilai: &nPenguji}}}, "127.0.0.1", "test")
+		require.NoError(t, err)
+		assert.True(t, resFinal.SemuaInstrumenTerisi)
+		require.NotNil(t, resFinal.NilaiAkhir)
+		assert.InDelta(t, 85.86, *resFinal.NilaiAkhir, 0.01)
+		require.NotNil(t, resFinal.GradeHuruf)
+		assert.Equal(t, "A", *resFinal.GradeHuruf)
+	})
+
 	t.Run("Verifikasi Penguji: Submit dan Get status kelulusan (Gambar 4)", func(t *testing.T) {
 		repo := newMockPenilaianRepo()
 		accessSvc := newMockAccessService()

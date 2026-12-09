@@ -43,21 +43,21 @@ func NewRepository() Repository {
 
 func (r *repository) CreateInstrumen(ctx context.Context, db database.DBTX, i *InstrumenPenilaian) error {
 	query := `
-		INSERT INTO instrumen_penilaian (jenis_program, nama_aspek, bobot, role_penilai)
-		VALUES ($1, $2, $3, $4)
+		INSERT INTO instrumen_penilaian (jenis_program, nama_aspek, bobot, role_penilai, komponen)
+		VALUES ($1, $2, $3, $4, NULLIF($5, ''))
 		RETURNING id
 	`
-	return db.QueryRow(ctx, query, i.JenisProgram, i.NamaAspek, i.Bobot, i.RolePenilai).Scan(&i.ID)
+	return db.QueryRow(ctx, query, i.JenisProgram, i.NamaAspek, i.Bobot, i.RolePenilai, i.Komponen).Scan(&i.ID)
 }
 
 func (r *repository) GetInstrumenByID(ctx context.Context, db database.DBTX, id int) (*InstrumenPenilaian, error) {
 	query := `
-		SELECT id, jenis_program, nama_aspek, bobot, role_penilai
+		SELECT id, jenis_program, nama_aspek, bobot, role_penilai, COALESCE(komponen, '')
 		FROM instrumen_penilaian
 		WHERE id = $1
 	`
 	var i InstrumenPenilaian
-	err := db.QueryRow(ctx, query, id).Scan(&i.ID, &i.JenisProgram, &i.NamaAspek, &i.Bobot, &i.RolePenilai)
+	err := db.QueryRow(ctx, query, id).Scan(&i.ID, &i.JenisProgram, &i.NamaAspek, &i.Bobot, &i.RolePenilai, &i.Komponen)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
@@ -70,10 +70,10 @@ func (r *repository) GetInstrumenByID(ctx context.Context, db database.DBTX, id 
 func (r *repository) UpdateInstrumen(ctx context.Context, db database.DBTX, i *InstrumenPenilaian) error {
 	query := `
 		UPDATE instrumen_penilaian
-		SET jenis_program = $1, nama_aspek = $2, bobot = $3, role_penilai = $4
-		WHERE id = $5
+		SET jenis_program = $1, nama_aspek = $2, bobot = $3, role_penilai = $4, komponen = NULLIF($5, '')
+		WHERE id = $6
 	`
-	cmd, err := db.Exec(ctx, query, i.JenisProgram, i.NamaAspek, i.Bobot, i.RolePenilai, i.ID)
+	cmd, err := db.Exec(ctx, query, i.JenisProgram, i.NamaAspek, i.Bobot, i.RolePenilai, i.Komponen, i.ID)
 	if err != nil {
 		return err
 	}
@@ -96,7 +96,7 @@ func (r *repository) DeleteInstrumen(ctx context.Context, db database.DBTX, id i
 
 func (r *repository) ListInstrumen(ctx context.Context, db database.DBTX, jenisProgram, rolePenilai string) ([]InstrumenPenilaian, error) {
 	query := `
-		SELECT id, jenis_program, nama_aspek, bobot, role_penilai
+		SELECT id, jenis_program, nama_aspek, bobot, role_penilai, COALESCE(komponen, '')
 		FROM instrumen_penilaian
 		WHERE ($1 = '' OR jenis_program = $1)
 		  AND ($2 = '' OR role_penilai = $2)
@@ -111,7 +111,7 @@ func (r *repository) ListInstrumen(ctx context.Context, db database.DBTX, jenisP
 	items := make([]InstrumenPenilaian, 0)
 	for rows.Next() {
 		var i InstrumenPenilaian
-		if err := rows.Scan(&i.ID, &i.JenisProgram, &i.NamaAspek, &i.Bobot, &i.RolePenilai); err != nil {
+		if err := rows.Scan(&i.ID, &i.JenisProgram, &i.NamaAspek, &i.Bobot, &i.RolePenilai, &i.Komponen); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -268,7 +268,7 @@ func (r *repository) GetPenilaiUserIDByRole(ctx context.Context, db database.DBT
 
 func (r *repository) GetInstrumenByJenisProgram(ctx context.Context, db database.DBTX, jenisProgram string) ([]InstrumenPenilaian, error) {
 	query := `
-		SELECT id, jenis_program, nama_aspek, bobot, role_penilai
+		SELECT id, jenis_program, nama_aspek, bobot, role_penilai, COALESCE(komponen, '')
 		FROM instrumen_penilaian
 		WHERE jenis_program = $1
 		ORDER BY role_penilai, id
@@ -282,7 +282,7 @@ func (r *repository) GetInstrumenByJenisProgram(ctx context.Context, db database
 	items := make([]InstrumenPenilaian, 0)
 	for rows.Next() {
 		var i InstrumenPenilaian
-		if err := rows.Scan(&i.ID, &i.JenisProgram, &i.NamaAspek, &i.Bobot, &i.RolePenilai); err != nil {
+		if err := rows.Scan(&i.ID, &i.JenisProgram, &i.NamaAspek, &i.Bobot, &i.RolePenilai, &i.Komponen); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -315,7 +315,7 @@ func (r *repository) GetPenilaianByPeserta(ctx context.Context, db database.DBTX
 
 func (r *repository) GetNilaiDetailByPeserta(ctx context.Context, db database.DBTX, idPeserta int) ([]NilaiDetail, error) {
 	query := `
-		SELECT p.id, ip.id, ip.nama_aspek, ip.bobot, ip.role_penilai,
+		SELECT p.id, ip.id, ip.nama_aspek, ip.bobot, ip.role_penilai, COALESCE(ip.komponen, ''),
 		       p.id_penilai, COALESCE(u.username, ''), p.nilai, p.catatan, p.tanggal_nilai
 		FROM penilaian p
 		JOIN instrumen_penilaian ip ON p.id_instrumen = ip.id
@@ -332,7 +332,7 @@ func (r *repository) GetNilaiDetailByPeserta(ctx context.Context, db database.DB
 	items := make([]NilaiDetail, 0)
 	for rows.Next() {
 		var d NilaiDetail
-		if err := rows.Scan(&d.IDPenilaian, &d.IDInstrumen, &d.NamaAspek, &d.Bobot, &d.RolePenilai, &d.IDPenilai, &d.NamaPenilai, &d.Nilai, &d.Catatan, &d.TanggalNilai); err != nil {
+		if err := rows.Scan(&d.IDPenilaian, &d.IDInstrumen, &d.NamaAspek, &d.Bobot, &d.RolePenilai, &d.Komponen, &d.IDPenilai, &d.NamaPenilai, &d.Nilai, &d.Catatan, &d.TanggalNilai); err != nil {
 			return nil, err
 		}
 		items = append(items, d)

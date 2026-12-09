@@ -1118,6 +1118,116 @@
           "response": []
         },
         {
+          "name": "1.5a Mahasiswa Unggah Dokumen Proposal Magang",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 201 Created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_mhs}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}/dokumen",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}",
+                "dokumen"
+              ]
+            },
+            "description": "Mahasiswa mengunggah dokumen Proposal Magang (PDF/DOCX/JPG, maks 10MB).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "jenis_dokumen",
+                  "value": "proposal",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "description": "Pilih file proposal magang",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "1.5b Mahasiswa Unggah Dokumen Laporan Akhir Magang",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 201 Created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_mhs}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/pendaftaran/{{id_pendaftaran}}/dokumen",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "pendaftaran",
+                "{{id_pendaftaran}}",
+                "dokumen"
+              ]
+            },
+            "description": "Mahasiswa mengunggah dokumen Laporan Akhir Magang (PDF/DOCX/JPG, maks 10MB).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "jenis_dokumen",
+                  "value": "laporan_akhir",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "description": "Pilih file laporan akhir magang",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "1.6 Pegawai / Admin Menetapkan Dosen Pembimbing Magang",
           "event": [],
           "request": {

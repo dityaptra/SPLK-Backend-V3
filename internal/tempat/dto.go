@@ -16,6 +16,7 @@ type CreateTempatRequest struct {
 
 // CreatePembimbingRequest adalah DTO request untuk menambahkan pembimbing lapangan ke tempat program.
 type CreatePembimbingRequest struct {
+	Jenis   *string `json:"jenis,omitempty" binding:"omitempty,oneof=mentor guru_pamong kepala_sekolah kepala_desa"`
 	Nama    string  `json:"nama" binding:"required,max=100"`
 	Jabatan *string `json:"jabatan,omitempty" binding:"omitempty,max=100"`
 	Kontak  *string `json:"kontak,omitempty" binding:"omitempty,max=50"`

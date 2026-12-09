@@ -6,6 +6,7 @@ type CreateInstrumenRequest struct {
 	NamaAspek    string  `json:"nama_aspek" binding:"required"`
 	Bobot        float64 `json:"bobot" binding:"required,gt=0,lte=100"`
 	RolePenilai  string  `json:"role_penilai" binding:"required"`
+	Komponen     string  `json:"komponen,omitempty"`
 }
 
 // UpdateInstrumenRequest payload untuk memperbarui instrumen penilaian.
@@ -14,6 +15,7 @@ type UpdateInstrumenRequest struct {
 	NamaAspek    *string  `json:"nama_aspek"`
 	Bobot        *float64 `json:"bobot"`
 	RolePenilai  *string  `json:"role_penilai"`
+	Komponen     *string  `json:"komponen"`
 }
 
 // InstrumenResponse representasi JSON instrumen penilaian.
@@ -23,6 +25,7 @@ type InstrumenResponse struct {
 	NamaAspek    string  `json:"nama_aspek"`
 	Bobot        float64 `json:"bobot"`
 	RolePenilai  string  `json:"role_penilai"`
+	Komponen     string  `json:"komponen,omitempty"`
 }
 
 // RingkasanBobotRole memuat ringkasan bobot per role penilai.
@@ -71,6 +74,7 @@ type FormPenilaianItemResponse struct {
 	NamaAspek    string   `json:"nama_aspek"`
 	Bobot        float64  `json:"bobot"`
 	RolePenilai  string   `json:"role_penilai"`
+	Komponen     string   `json:"komponen,omitempty"`
 	Nilai        *float64 `json:"nilai"`
 	Catatan      *string  `json:"catatan"`
 	SudahDinilai bool     `json:"sudah_dinilai"`
@@ -93,6 +97,7 @@ type NilaiItemDetailResponse struct {
 	NamaAspek    string  `json:"nama_aspek"`
 	Bobot        float64 `json:"bobot"`
 	RolePenilai  string  `json:"role_penilai"`
+	Komponen     string  `json:"komponen,omitempty"`
 	Nilai        float64 `json:"nilai"`
 	Catatan      *string `json:"catatan"`
 	NamaPenilai  string  `json:"nama_penilai"`

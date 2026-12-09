@@ -222,13 +222,20 @@ func (s *tempatService) CreatePembimbing(ctx context.Context, actor middleware.A
 	}
 
 	var jenis string
-	switch t.JenisProgram {
-	case ProgramMagang:
-		jenis = PembimbingMentor
-	case ProgramAsistensiMengajar:
-		jenis = PembimbingGuruPamong
-	case ProgramKKN:
-		jenis = PembimbingKepalaDesa
+	if req.Jenis != nil && strings.TrimSpace(*req.Jenis) != "" {
+		jenis = strings.TrimSpace(*req.Jenis)
+		if err := ValidatePembimbingMatch(jenis, t.JenisProgram); err != nil {
+			return nil, httpx.BadRequest("JENIS_PEMBIMBING_TIDAK_SESUAI", err.Error())
+		}
+	} else {
+		switch t.JenisProgram {
+		case ProgramMagang:
+			jenis = PembimbingMentor
+		case ProgramAsistensiMengajar:
+			jenis = PembimbingGuruPamong
+		case ProgramKKN:
+			jenis = PembimbingKepalaDesa
+		}
 	}
 
 	pl := &PembimbingLapangan{
