@@ -247,6 +247,15 @@ definitions:
     - id_prodi
     - id_tempat_program
     type: object
+  am.ListPiagamResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/am.PiagamAM'
+        type: array
+      summary:
+        $ref: '#/definitions/am.PiagamSummary'
+    type: object
   am.MonevAM:
     properties:
       catatan:
@@ -350,6 +359,50 @@ definitions:
         type: string
       nama_pengirim:
         type: string
+    type: object
+  am.PiagamAM:
+    properties:
+      can_download:
+        type: boolean
+      created_at:
+        type: string
+      file_nama:
+        type: string
+      file_url:
+        type: string
+      id:
+        type: integer
+      id_pembimbing_lapangan:
+        type: integer
+      id_periode:
+        type: integer
+      id_tempat_program:
+        type: integer
+      judul:
+        type: string
+      nomor_piagam:
+        type: string
+      periode:
+        type: string
+      sekolah_mitra:
+        type: string
+      status:
+        type: string
+      tanggal_terbit:
+        type: string
+      updated_at:
+        type: string
+      uploaded_by:
+        type: integer
+    type: object
+  am.PiagamSummary:
+    properties:
+      menunggu_terbit:
+        type: integer
+      siap_diunduh:
+        type: integer
+      total_piagam:
+        type: integer
     type: object
   am.PrasyaratBerkasAM:
     properties:
@@ -2918,6 +2971,126 @@ paths:
       summary: Simpan Pengaturan Jurnal & Proker AM
       tags:
       - AM - Konfigurasi
+  /admin/am/piagam:
+    post:
+      consumes:
+      - multipart/form-data
+      parameters:
+      - description: Judul piagam
+        in: formData
+        name: judul
+        required: true
+        type: string
+      - description: Nomor piagam
+        in: formData
+        name: nomor_piagam
+        required: true
+        type: string
+      - description: ID Pembimbing Lapangan
+        in: formData
+        name: id_pembimbing_lapangan
+        type: integer
+      - description: ID Sekolah Mitra
+        in: formData
+        name: id_tempat_program
+        type: integer
+      - description: ID Periode
+        in: formData
+        name: id_periode
+        type: integer
+      - description: Nama sekolah mitra
+        in: formData
+        name: sekolah_mitra
+        type: string
+      - description: Label periode
+        in: formData
+        name: periode
+        type: string
+      - description: Tanggal terbit (YYYY-MM-DD)
+        in: formData
+        name: tanggal_terbit
+        type: string
+      - description: Status (tersedia | menunggu_terbit)
+        in: formData
+        name: status
+        type: string
+      - description: Berkas PDF/gambar piagam
+        in: formData
+        name: file
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/am.PiagamAM'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Buat / Unggah Piagam Guru Pamong AM
+      tags:
+      - AM - Piagam
+  /admin/am/piagam/{id}:
+    delete:
+      parameters:
+      - description: ID Piagam AM
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  additionalProperties: true
+                  type: object
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Hapus Piagam Guru Pamong AM
+      tags:
+      - AM - Piagam
+    put:
+      consumes:
+      - multipart/form-data
+      parameters:
+      - description: ID Piagam AM
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Berkas PDF/gambar piagam baru
+        in: formData
+        name: file
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/am.PiagamAM'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Perbarui / Terbitkan Piagam Guru Pamong AM
+      tags:
+      - AM - Piagam
   /admin/am/prasyarat-berkas:
     post:
       consumes:
@@ -5875,6 +6048,62 @@ paths:
       summary: Unduh Lampiran Pesan Kolaboratif AM
       tags:
       - AM - Ruang Kolaboratif
+  /am/piagam:
+    get:
+      parameters:
+      - description: Cari judul piagam, nomor, atau sekolah mitra
+        in: query
+        name: search
+        type: string
+      - description: Filter status (tersedia | menunggu_terbit)
+        in: query
+        name: status
+        type: string
+      - description: Filter ID Periode
+        in: query
+        name: id_periode
+        type: integer
+      - description: Filter ID Sekolah Mitra
+        in: query
+        name: id_tempat_program
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.SingleResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/am.ListPiagamResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Daftar & Ringkasan Piagam Guru Pamong AM
+      tags:
+      - AM - Piagam
+  /am/piagam/{id}/download:
+    get:
+      parameters:
+      - description: ID Piagam AM
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+      security:
+      - BearerAuth: []
+      summary: Unduh Berkas Piagam Guru Pamong AM
+      tags:
+      - AM - Piagam
   /am/prasyarat-berkas:
     get:
       parameters:

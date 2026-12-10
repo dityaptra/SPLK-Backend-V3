@@ -814,6 +814,207 @@ const docTemplate = `{
                 }
             }
         },
+        "/admin/am/piagam": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Piagam"
+                ],
+                "summary": "Buat / Unggah Piagam Guru Pamong AM",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Judul piagam",
+                        "name": "judul",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Nomor piagam",
+                        "name": "nomor_piagam",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "ID Pembimbing Lapangan",
+                        "name": "id_pembimbing_lapangan",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "ID Sekolah Mitra",
+                        "name": "id_tempat_program",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "ID Periode",
+                        "name": "id_periode",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Nama sekolah mitra",
+                        "name": "sekolah_mitra",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Label periode",
+                        "name": "periode",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Tanggal terbit (YYYY-MM-DD)",
+                        "name": "tanggal_terbit",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Status (tersedia | menunggu_terbit)",
+                        "name": "status",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "file",
+                        "description": "Berkas PDF/gambar piagam",
+                        "name": "file",
+                        "in": "formData"
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/am.PiagamAM"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/admin/am/piagam/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Piagam"
+                ],
+                "summary": "Perbarui / Terbitkan Piagam Guru Pamong AM",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Piagam AM",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "file",
+                        "description": "Berkas PDF/gambar piagam baru",
+                        "name": "file",
+                        "in": "formData"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/am.PiagamAM"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Piagam"
+                ],
+                "summary": "Hapus Piagam Guru Pamong AM",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Piagam AM",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": true
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "/admin/am/prasyarat-berkas": {
             "post": {
                 "security": [
@@ -5686,6 +5887,101 @@ const docTemplate = `{
                 }
             }
         },
+        "/am/piagam": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "AM - Piagam"
+                ],
+                "summary": "Daftar \u0026 Ringkasan Piagam Guru Pamong AM",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Cari judul piagam, nomor, atau sekolah mitra",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter status (tersedia | menunggu_terbit)",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Filter ID Periode",
+                        "name": "id_periode",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Filter ID Sekolah Mitra",
+                        "name": "id_tempat_program",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/httpx.SingleResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/am.ListPiagamResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/am/piagam/{id}/download": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/octet-stream"
+                ],
+                "tags": [
+                    "AM - Piagam"
+                ],
+                "summary": "Unduh Berkas Piagam Guru Pamong AM",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID Piagam AM",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    }
+                }
+            }
+        },
         "/am/prasyarat-berkas": {
             "get": {
                 "security": [
@@ -10195,6 +10491,20 @@ const docTemplate = `{
                 }
             }
         },
+        "am.ListPiagamResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/am.PiagamAM"
+                    }
+                },
+                "summary": {
+                    "$ref": "#/definitions/am.PiagamSummary"
+                }
+            }
+        },
         "am.MonevAM": {
             "type": "object",
             "properties": {
@@ -10348,6 +10658,73 @@ const docTemplate = `{
                 },
                 "nama_pengirim": {
                     "type": "string"
+                }
+            }
+        },
+        "am.PiagamAM": {
+            "type": "object",
+            "properties": {
+                "can_download": {
+                    "type": "boolean"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "file_nama": {
+                    "type": "string"
+                },
+                "file_url": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "id_pembimbing_lapangan": {
+                    "type": "integer"
+                },
+                "id_periode": {
+                    "type": "integer"
+                },
+                "id_tempat_program": {
+                    "type": "integer"
+                },
+                "judul": {
+                    "type": "string"
+                },
+                "nomor_piagam": {
+                    "type": "string"
+                },
+                "periode": {
+                    "type": "string"
+                },
+                "sekolah_mitra": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "tanggal_terbit": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "uploaded_by": {
+                    "type": "integer"
+                }
+            }
+        },
+        "am.PiagamSummary": {
+            "type": "object",
+            "properties": {
+                "menunggu_terbit": {
+                    "type": "integer"
+                },
+                "siap_diunduh": {
+                    "type": "integer"
+                },
+                "total_piagam": {
+                    "type": "integer"
                 }
             }
         },

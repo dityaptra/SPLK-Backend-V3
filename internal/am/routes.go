@@ -13,6 +13,7 @@ type Handler struct {
 	KuotaMonev       *KuotaMonevHandler
 	ViconKolaborasi  *ViconKolaborasiHandler
 	DokumenInstrumen *DokumenInstrumenHandler
+	Piagam           *PiagamHandler
 }
 
 // NewHandler membuat instance Handler untuk seluruh fitur AM.
@@ -22,6 +23,7 @@ func NewHandler(pool *pgxpool.Pool, st storage.Storage, maxUploadBytes int64) *H
 		KuotaMonev:       NewKuotaMonevHandler(pool),
 		ViconKolaborasi:  NewViconKolaborasiHandler(pool, st, maxUploadBytes),
 		DokumenInstrumen: NewDokumenInstrumenHandler(pool, st, maxUploadBytes),
+		Piagam:           NewPiagamHandler(pool, st, maxUploadBytes),
 	}
 }
 
@@ -59,6 +61,11 @@ func RegisterRoutes(adminOrPegawai *gin.RouterGroup, authGroup *gin.RouterGroup,
 			// 11. Dokumen Instrumen AM
 			adminAM.POST("/dokumen-instrumen", h.DokumenInstrumen.CreateDokumenInstrumen)
 			adminAM.DELETE("/dokumen-instrumen/:id", h.DokumenInstrumen.DeleteDokumenInstrumen)
+
+			// 12. Piagam Guru Pamong AM
+			adminAM.POST("/piagam", h.Piagam.CreatePiagam)
+			adminAM.PUT("/piagam/:id", h.Piagam.UpdatePiagam)
+			adminAM.DELETE("/piagam/:id", h.Piagam.DeletePiagam)
 		}
 	}
 
@@ -93,6 +100,10 @@ func RegisterRoutes(adminOrPegawai *gin.RouterGroup, authGroup *gin.RouterGroup,
 			// 11. Dokumen Instrumen AM (List & Download)
 			amPublic.GET("/dokumen-instrumen", h.DokumenInstrumen.ListDokumenInstrumen)
 			amPublic.GET("/dokumen-instrumen/:id/download", h.DokumenInstrumen.DownloadDokumenInstrumen)
+
+			// 12. Piagam Guru Pamong AM (List, Summary, & Download)
+			amPublic.GET("/piagam", h.Piagam.ListPiagam)
+			amPublic.GET("/piagam/:id/download", h.Piagam.DownloadPiagam)
 		}
 	}
 }

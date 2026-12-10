@@ -306,6 +306,47 @@ func seedSampleData(ctx context.Context, tx pgx.Tx) error {
 		return err
 	}
 
+	// 19. Piagam Guru Pamong AM
+	if err := ensurePiagamAM(ctx, tx, &idGuruPamong1, &idTempatAM, &idPeriodeAM,
+		"Piagam Penghargaan Guru Pamong Asistensi Mengajar",
+		"421.3/UNDIKSHA/AM-GP/2026/001",
+		"SMA Negeri 1 Singaraja",
+		"Tahun Ajaran 2026, Semester Ganjil",
+		strPtr("2026-11-15"),
+		"tersedia",
+		strPtr("am/piagam/demo_piagam_gp_001.pdf"),
+		strPtr("piagam_guru_pamong_001.pdf"),
+		idUserPegawai,
+	); err != nil {
+		return err
+	}
+	if err := ensurePiagamAM(ctx, tx, &idGuruPamong1, &idTempatAM, &idPeriodeAM,
+		"Sertifikat Pembimbingan Orientasi & Implementasi Program",
+		"421.3/UNDIKSHA/AM-GP/2026/014",
+		"SMA Negeri 1 Singaraja",
+		"Tahun Ajaran 2026, Semester Ganjil",
+		strPtr("2026-12-04"),
+		"tersedia",
+		strPtr("am/piagam/demo_sertifikat_gp_014.pdf"),
+		strPtr("sertifikat_pembimbingan_014.pdf"),
+		idUserPegawai,
+	); err != nil {
+		return err
+	}
+	if err := ensurePiagamAM(ctx, tx, &idGuruPamong1, &idTempatAM, &idPeriodeAM,
+		"Piagam Penilaian Akhir Mahasiswa Asistensi Mengajar",
+		"421.3/UNDIKSHA/AM-GP/2026/029",
+		"SMA Negeri 1 Singaraja",
+		"Tahun Ajaran 2026, Semester Ganjil",
+		nil,
+		"menunggu_terbit",
+		nil,
+		nil,
+		idUserPegawai,
+	); err != nil {
+		return err
+	}
+
 	slog.Info("seed data awal 18 tabel selesai", "password_demo", demoPassword)
 	return nil
 }
@@ -317,7 +358,7 @@ func syncSequences(ctx context.Context, tx pgx.Tx) error {
 		"tempat_program", "pembimbing_lapangan", "periode", "kelompok_kkn",
 		"peserta_program", "jurnal_harian", "logbook_bimbingan",
 		"instrumen_penilaian", "penilaian", "dokumen",
-		"surat_perjalanan_dinas", "pengumuman",
+		"surat_perjalanan_dinas", "pengumuman", "piagam_am",
 	}
 	for _, tbl := range tables {
 		q := fmt.Sprintf("SELECT setval(pg_get_serial_sequence('%s', 'id'), COALESCE((SELECT MAX(id) FROM %s), 1), (SELECT COUNT(*) > 0 FROM %s))", tbl, tbl, tbl)
@@ -330,6 +371,26 @@ func syncSequences(ctx context.Context, tx pgx.Tx) error {
 
 func strPtr(s string) *string       { return &s }
 func float64Ptr(f float64) *float64 { return &f }
+
+func ensurePiagamAM(ctx context.Context, tx pgx.Tx, plID, tempatID, periodeID *int, judul, nomor, sekolah, periode string, tglTerbit *string, status string, fileURL, fileNama *string, uploadedBy int) error {
+	var id int
+	err := tx.QueryRow(ctx, `SELECT id FROM piagam_am WHERE nomor_piagam = $1`, nomor).Scan(&id)
+	if err == nil {
+		return nil
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return err
+	}
+	_, err = tx.Exec(ctx, `
+		INSERT INTO piagam_am (
+			id_pembimbing_lapangan, id_tempat_program, id_periode,
+			judul, nomor_piagam, sekolah_mitra, nama_periode, tanggal_terbit,
+			status, file_url, file_nama, uploaded_by
+		)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, NULLIF($8, '')::date, $9, $10, $11, $12)
+	`, plID, tempatID, periodeID, judul, nomor, sekolah, periode, tglTerbit, status, fileURL, fileNama, uploadedBy)
+	return err
+}
 
 func ensureFakultas(ctx context.Context, tx pgx.Tx, nama, kode string) (int, error) {
 	var id int
