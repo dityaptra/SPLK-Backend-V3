@@ -1282,8 +1282,8 @@ func TestSetDosenPenguji_BusinessRules(t *testing.T) {
 		return repo, logger, svc
 	}
 
-	t.Run("gagal: bukan admin memanggil set dosen penguji (403)", func(t *testing.T) {
-		_, _, svc := setupTest()
+	t.Run("gagal: bukan admin atau pegawai memanggil set dosen penguji (403), dan pegawai ditolak di non-magang (403)", func(t *testing.T) {
+		repo, _, svc := setupTest()
 		// Mahasiswa memanggil
 		_, err := svc.SetDosenPenguji(ctx, actorMhs, 1, pendaftaran.SetDosenPengujiRequest{IDDosen: 200}, "127.0.0.1", "agent")
 		require.Error(t, err)
@@ -1291,11 +1291,17 @@ func TestSetDosenPenguji_BusinessRules(t *testing.T) {
 		require.True(t, errors.As(err, &appErr))
 		assert.Equal(t, 403, appErr.HTTPStatus)
 
-		// Pegawai memanggil
+		// Pegawai memanggil untuk non-magang (AM) -> ditolak 403
 		_, err = svc.SetDosenPenguji(ctx, actorPegawai, 1, pendaftaran.SetDosenPengujiRequest{IDDosen: 200}, "127.0.0.1", "agent")
 		require.Error(t, err)
 		require.True(t, errors.As(err, &appErr))
 		assert.Equal(t, 403, appErr.HTTPStatus)
+
+		// Pegawai memanggil untuk program magang -> sukses
+		repo.pesertas[1].JenisProgram = "magang"
+		detail, err := svc.SetDosenPenguji(ctx, actorPegawai, 1, pendaftaran.SetDosenPengujiRequest{IDDosen: 200}, "127.0.0.1", "agent")
+		require.NoError(t, err)
+		require.NotNil(t, detail)
 	})
 
 	t.Run("gagal: dosen tidak ditemukan (422)", func(t *testing.T) {

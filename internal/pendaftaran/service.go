@@ -563,12 +563,12 @@ func (s *pendaftaranService) AdminPenempatan(ctx context.Context, actor middlewa
 	return s.GetDetail(ctx, actor, idPeserta)
 }
 
-// SetDosenPenguji menangani penetapan dosen penguji oleh admin untuk semua jenis program.
+// SetDosenPenguji menangani penetapan dosen penguji oleh admin (semua program) atau pegawai/PIC (magang).
 // Menegakkan aturan BR-07 dan mencatat audit ke log_aktivitas.
 func (s *pendaftaranService) SetDosenPenguji(ctx context.Context, actor middleware.Actor, idPeserta int, req SetDosenPengujiRequest, ip, userAgent string) (*PendaftaranDetail, error) {
-	// 1. Hak akses aktor: hanya admin
-	if !actor.HasRole("admin") {
-		return nil, httpx.Forbidden("HAK_AKSES_DITOLAK", "hanya admin yang dapat menetapkan dosen penguji")
+	// 1. Hak akses aktor: admin (semua program) atau pegawai/PIC (khusus magang)
+	if !actor.HasRole("admin", "pegawai") {
+		return nil, httpx.Forbidden("HAK_AKSES_DITOLAK", "hanya admin atau pegawai yang dapat menetapkan dosen penguji")
 	}
 
 	// 2. Ambil pendaftaran
@@ -578,6 +578,9 @@ func (s *pendaftaranService) SetDosenPenguji(ctx context.Context, actor middlewa
 	}
 	if peserta == nil {
 		return nil, httpx.NotFound("PENDAFTARAN_TIDAK_DITEMUKAN", "pendaftaran tidak ditemukan")
+	}
+	if !actor.HasRole("admin") && peserta.JenisProgram != "magang" {
+		return nil, httpx.Forbidden("HAK_AKSES_DITOLAK", "pegawai hanya berwenang menetapkan dosen penguji untuk program magang")
 	}
 
 	// 3. Validasi keberadaan dosen

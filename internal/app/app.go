@@ -164,19 +164,27 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, logger *slog.Logger) *gin
 		{
 			user.RegisterAdminRoutes(adminGroup, userHandler)
 			akademik.RegisterRoutes(adminGroup, nil, akademikHandler)
-			tempat.RegisterRoutes(adminGroup, nil, tempatHandler)
 			periode.RegisterRoutes(adminGroup, nil, periodeHandler)
 			pendaftaran.RegisterRoutes(adminGroup, nil, pendaftaranHandler)
 			kkn.RegisterRoutes(adminGroup, nil, kknHandler)
 			pengumuman.RegisterRoutes(adminGroup, nil, pengumumanHandler)
 		}
 
-		// Rute Pengelola Penilaian, KKN Lanjutan, & AM /api/v1/admin (Admin Utama, Operator, & PIC/Pegawai)
+		// Rute Pengelola Penilaian, Tempat, Dosen Penguji, KKN Lanjutan, & AM /api/v1/admin (Admin Utama, Operator, & PIC/Pegawai)
 		adminOrPegawaiGroup := apiV1.Group("/admin", authMiddleware, pegawaiOrAdminMiddleware)
 		{
+			user.RegisterMasterReadRoutes(adminOrPegawaiGroup, userHandler)
+			tempat.RegisterRoutes(adminOrPegawaiGroup, nil, tempatHandler)
+			pendaftaran.RegisterAdminOrPegawaiRoutes(adminOrPegawaiGroup, pendaftaranHandler)
 			penilaian.RegisterAdminRoutes(adminOrPegawaiGroup, penilaianHandler)
 			kkn.RegisterExtendedRoutes(adminOrPegawaiGroup, nil, kknExtHandler)
 			am.RegisterRoutes(adminOrPegawaiGroup, nil, amHandler)
+		}
+
+		// Rute Baca Master Mahasiswa & Dosen /api/v1/mahasiswa & /api/v1/dosen (Admin, Operator, & Pegawai/PIC)
+		masterReadGroup := apiV1.Group("", authMiddleware, pegawaiOrAdminMiddleware)
+		{
+			user.RegisterMasterReadRoutes(masterReadGroup, userHandler)
 		}
 
 		// Rute Terautentikasi /api/v1/ (Akademik, Tempat, Periode, Pendaftaran, Dokumen, KKN, Jurnal, Logbook, & Penilaian)
@@ -213,7 +221,6 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, logger *slog.Logger) *gin
 		{
 			user.RegisterAdminRoutes(adminDirect, userHandler)
 			akademik.RegisterRoutes(adminDirect, nil, akademikHandler)
-			tempat.RegisterRoutes(adminDirect, nil, tempatHandler)
 			periode.RegisterRoutes(adminDirect, nil, periodeHandler)
 			pendaftaran.RegisterRoutes(adminDirect, nil, pendaftaranHandler)
 			kkn.RegisterRoutes(adminDirect, nil, kknHandler)
@@ -221,7 +228,20 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, logger *slog.Logger) *gin
 			pengumuman.RegisterRoutes(adminDirect, nil, pengumumanHandler)
 		}
 
+		// /admin baca master mahasiswa & dosen, kelola tempat, & dosen penguji (Admin, Operator, & Pegawai/PIC)
+		adminOrPegawaiDirect := router.Group("/admin", authMiddleware, pegawaiOrAdminMiddleware)
+		{
+			user.RegisterMasterReadRoutes(adminOrPegawaiDirect, userHandler)
+			tempat.RegisterRoutes(adminOrPegawaiDirect, nil, tempatHandler)
+			pendaftaran.RegisterAdminOrPegawaiRoutes(adminOrPegawaiDirect, pendaftaranHandler)
+		}
+
 		// /tempat-program, /periode, /pendaftaran, /dokumen, /fakultas, /jurusan, /program-studi, /kkn, /jurnal, /logbook, /penilaian langsung
+		masterReadDirect := router.Group("", authMiddleware, pegawaiOrAdminMiddleware)
+		{
+			user.RegisterMasterReadRoutes(masterReadDirect, userHandler)
+		}
+
 		authDirectGeneral := router.Group("", authMiddleware)
 		{
 			user.RegisterAuthRoutes(authDirectGeneral, userHandler)

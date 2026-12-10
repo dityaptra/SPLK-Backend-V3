@@ -7,14 +7,10 @@ import "github.com/gin-gonic/gin"
 func RegisterAdminRoutes(adminGroup *gin.RouterGroup, h *Handler) {
 	// Mahasiswa
 	adminGroup.POST("/mahasiswa", h.CreateMahasiswa)
-	adminGroup.GET("/mahasiswa", h.ListMahasiswa)
-	adminGroup.GET("/mahasiswa/:id", h.GetMahasiswaByID)
 	adminGroup.PUT("/mahasiswa/:id", h.UpdateMahasiswa)
 
 	// Dosen
 	adminGroup.POST("/dosen", h.CreateDosen)
-	adminGroup.GET("/dosen", h.ListDosen)
-	adminGroup.GET("/dosen/:id", h.GetDosenByID)
 	adminGroup.PUT("/dosen/:id", h.UpdateDosen)
 
 	// Pegawai
@@ -41,6 +37,14 @@ func RegisterAdminRoutes(adminGroup *gin.RouterGroup, h *Handler) {
 	adminGroup.PATCH("/users/:id/status", h.SetUserStatus)
 	adminGroup.POST("/users/:id/reset-password", h.ResetPassword)
 	adminGroup.DELETE("/users/:id", h.DeleteUser)
+}
+
+// RegisterMasterReadRoutes mendaftarkan rute baca data master mahasiswa dan dosen untuk admin, operator, dan pegawai/PIC.
+func RegisterMasterReadRoutes(rg *gin.RouterGroup, h *Handler) {
+	rg.GET("/mahasiswa", h.ListMahasiswa)
+	rg.GET("/mahasiswa/:id", h.GetMahasiswaByID)
+	rg.GET("/dosen", h.ListDosen)
+	rg.GET("/dosen/:id", h.GetDosenByID)
 }
 
 // RegisterAuthRoutes mendaftarkan rute referensi pengguna yang dapat diakses oleh seluruh user terautentikasi (termasuk mahasiswa).

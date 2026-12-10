@@ -42,15 +42,15 @@ func (s *tempatService) Create(ctx context.Context, actor middleware.Actor, req 
 		return nil, httpx.Unprocessable("JENIS_PROGRAM_TIDAK_VALID", "jenis program harus salah satu dari: magang, asistensi_mengajar, kkn")
 	}
 
-	// Otorisasi role: Admin bisa untuk seluruh program; Mahasiswa berwenang menambahkan untuk program magang (mandiri)
-	if actor.HasRole("admin") {
-		// Admin diizinkan untuk semua program
+	// Otorisasi role: Admin/Pegawai bisa untuk seluruh program; Mahasiswa berwenang menambahkan untuk program magang (mandiri)
+	if actor.HasRole("admin", "pegawai") {
+		// Admin dan Pegawai/PIC diizinkan
 	} else if actor.HasRole("mahasiswa") {
 		if req.JenisProgram != ProgramMagang {
 			return nil, httpx.Forbidden("AKSES_DITOLAK", "mahasiswa hanya dapat menambahkan tempat program untuk jenis magang")
 		}
 	} else {
-		return nil, httpx.Forbidden("AKSES_DITOLAK", "hanya admin atau mahasiswa yang dapat menambahkan tempat program")
+		return nil, httpx.Forbidden("AKSES_DITOLAK", "hanya admin, pegawai, atau mahasiswa yang dapat menambahkan tempat program")
 	}
 
 	t := &TempatProgram{
@@ -211,14 +211,14 @@ func (s *tempatService) CreatePembimbing(ctx context.Context, actor middleware.A
 		return nil, httpx.NotFound("TEMPAT_TIDAK_DITEMUKAN", "tempat program tidak ditemukan")
 	}
 
-	if actor.HasRole("admin") {
-		// Admin diizinkan
+	if actor.HasRole("admin", "pegawai") {
+		// Admin dan Pegawai/PIC diizinkan
 	} else if actor.HasRole("mahasiswa") {
 		if t.JenisProgram != ProgramMagang {
 			return nil, httpx.Forbidden("AKSES_DITOLAK", "mahasiswa hanya dapat menambahkan mentor untuk tempat program magang")
 		}
 	} else {
-		return nil, httpx.Forbidden("AKSES_DITOLAK", "hanya admin atau mahasiswa yang dapat menambahkan pembimbing lapangan")
+		return nil, httpx.Forbidden("AKSES_DITOLAK", "hanya admin, pegawai, atau mahasiswa yang dapat menambahkan pembimbing lapangan")
 	}
 
 	var jenis string

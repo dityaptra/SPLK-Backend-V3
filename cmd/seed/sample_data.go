@@ -94,11 +94,23 @@ func seedSampleData(ctx context.Context, tx pgx.Tx) error {
 	}
 
 	// 6. Dosen
-	idUserDosen1, idDosen1, err := ensureDosenAccount(ctx, tx, "dosen1", "dosen1@splk.undiksha.ac.id", passHash, "198501012010121001", "I Wayan Sudarma", idProdiPTI, "Dr.", "M.Kom.")
+	idUserDosen1, idDosen1, err := ensureDosenAccount(ctx, tx, "dosen1", "dosen1@splk.undiksha.ac.id", passHash, "198501012010121001", "I Wayan Sudarma", idProdiPTI, "Dr.", "M.Kom.", nil)
 	if err != nil {
 		return err
 	}
-	_, idDosen2, err := ensureDosenAccount(ctx, tx, "dosen2", "dosen2@splk.undiksha.ac.id", passHash, "198805122014042002", "Ni Luh Putu Dewi", idProdiPGSD, "", "M.Pd.")
+	_, idDosen2, err := ensureDosenAccount(ctx, tx, "dosen2", "dosen2@splk.undiksha.ac.id", passHash, "198805122014042002", "Ni Luh Putu Dewi", idProdiPGSD, "", "M.Pd.", nil)
+	if err != nil {
+		return err
+	}
+	idUserDosenMagang1, idDosenMagang1, err := ensureDosenAccount(ctx, tx, "dosen_magang1", "dosen.magang1@splk.undiksha.ac.id", passHash, "198601012012121001", "Made Adi Pratama", idProdiPTI, "Dr.", "M.Kom.", strPtr("magang"))
+	if err != nil {
+		return err
+	}
+	_, idDosenKKN1, err := ensureDosenAccount(ctx, tx, "dosen_kkn1", "dosen.kkn1@splk.undiksha.ac.id", passHash, "198702022013121002", "Nyoman Putra Jaya", idProdiSI, "Dr.", "M.Si.", strPtr("kkn"))
+	if err != nil {
+		return err
+	}
+	_, idDosenAM1, err := ensureDosenAccount(ctx, tx, "dosen_am1", "dosen.am1@splk.undiksha.ac.id", passHash, "198903032015042003", "Ni Putu Ayu Lestari", idProdiPGSD, "", "M.Pd.", strPtr("am"))
 	if err != nil {
 		return err
 	}
@@ -150,13 +162,13 @@ func seedSampleData(ctx context.Context, tx pgx.Tx) error {
 	}
 
 	// 10. Kelompok KKN
-	idKelompokKKN, err := ensureKelompokKKN(ctx, tx, idPeriodeKKN, idTempatKKN, idDosen1, idKades1, "Kelompok KKN Tejakula 01")
+	idKelompokKKN, err := ensureKelompokKKN(ctx, tx, idPeriodeKKN, idTempatKKN, idDosenKKN1, idKades1, "Kelompok KKN Tejakula 01")
 	if err != nil {
 		return err
 	}
 
 	// 11. Peserta Program
-	idPesertaMagang1, err := ensurePeserta(ctx, tx, idMhs1, idPeriodeMagang, "magang", idTempatMagang1, &idDosen1, &idDosen2, &idMentor1, nil, false, "berjalan", nil, "")
+	idPesertaMagang1, err := ensurePeserta(ctx, tx, idMhs1, idPeriodeMagang, "magang", idTempatMagang1, &idDosenMagang1, &idDosen2, &idMentor1, nil, false, "berjalan", nil, "")
 	if err != nil {
 		return err
 	}
@@ -164,18 +176,18 @@ func seedSampleData(ctx context.Context, tx pgx.Tx) error {
 	if err != nil {
 		return err
 	}
-	idPesertaAM1, err := ensurePeserta(ctx, tx, idMhs3, idPeriodeAM, "asistensi_mengajar", idTempatAM, &idDosen1, &idDosen2, &idGuruPamong1, nil, false, "berjalan", nil, "")
+	idPesertaAM1, err := ensurePeserta(ctx, tx, idMhs3, idPeriodeAM, "asistensi_mengajar", idTempatAM, &idDosenAM1, &idDosen2, &idGuruPamong1, nil, false, "berjalan", nil, "")
 	if err != nil {
 		return err
 	}
-	idPesertaKKN1, err := ensurePeserta(ctx, tx, idMhs4, idPeriodeKKN, "kkn", idTempatKKN, &idDosen1, nil, &idKades1, &idKelompokKKN, true, "berjalan", nil, "")
+	idPesertaKKN1, err := ensurePeserta(ctx, tx, idMhs4, idPeriodeKKN, "kkn", idTempatKKN, &idDosenKKN1, nil, &idKades1, &idKelompokKKN, true, "berjalan", nil, "")
 	if err != nil {
 		return err
 	}
 
 	// 12. Jurnal Harian
 	today := time.Now().Format("2006-01-02")
-	if err := ensureJurnal(ctx, tx, idPesertaMagang1, today, "Implementasi REST API Modul Autentikasi", "Mengerjakan endpoint login dan validasi token JWT bersama tim backend.", "Penyesuaian format payload frontend", "Koordinasi API contract dengan tim FE", "disetujui", &idUserDosen1); err != nil {
+	if err := ensureJurnal(ctx, tx, idPesertaMagang1, today, "Implementasi REST API Modul Autentikasi", "Mengerjakan endpoint login dan validasi token JWT bersama tim backend.", "Penyesuaian format payload frontend", "Koordinasi API contract dengan tim FE", "disetujui", &idUserDosenMagang1); err != nil {
 		return err
 	}
 	if err := ensureJurnal(ctx, tx, idPesertaAM1, today, "Observasi Kelas X MIPA 1", "Mendampingi guru pamong menyusun perangkat pembelajaran dan modul ajar.", "Manajemen waktu diskusi kelompok", "Menyiapkan lembar kerja terstruktur", "disubmit", nil); err != nil {
@@ -186,13 +198,13 @@ func seedSampleData(ctx context.Context, tx pgx.Tx) error {
 	}
 
 	// 13. Logbook Bimbingan
-	if err := ensureLogbook(ctx, tx, idPesertaMagang1, idDosen1, today, "Review Progres Backend Minggu ke-2", "Lanjutkan pengujian unit dan integrasi database."); err != nil {
+	if err := ensureLogbook(ctx, tx, idPesertaMagang1, idDosenMagang1, today, "Review Progres Backend Minggu ke-2", "Lanjutkan pengujian unit dan integrasi database."); err != nil {
 		return err
 	}
-	if err := ensureLogbook(ctx, tx, idPesertaAM1, idDosen1, today, "Evaluasi Perangkat Pembelajaran", "RPP sudah baik, tambahkan asesmen formatif."); err != nil {
+	if err := ensureLogbook(ctx, tx, idPesertaAM1, idDosenAM1, today, "Evaluasi Perangkat Pembelajaran", "RPP sudah baik, tambahkan asesmen formatif."); err != nil {
 		return err
 	}
-	if err := ensureLogbook(ctx, tx, idPesertaKKN1, idDosen1, today, "Monitoring Program Kerja Kelompok", "Pastikan dokumentasi kegiatan diunggah berkala."); err != nil {
+	if err := ensureLogbook(ctx, tx, idPesertaKKN1, idDosenKKN1, today, "Monitoring Program Kerja Kelompok", "Pastikan dokumentasi kegiatan diunggah berkala."); err != nil {
 		return err
 	}
 
@@ -421,8 +433,8 @@ func ensurePegawaiAccount(ctx context.Context, tx pgx.Tx, username, email, passH
 	return userID, pegID, err
 }
 
-func ensureDosenAccount(ctx context.Context, tx pgx.Tx, username, email, passHash, nip, nama string, prodiID int, gelarDepan, gelarBelakang string) (int, int, error) {
-	userID, err := ensureUserWithRole(ctx, tx, username, email, passHash, "dosen", nil, nil)
+func ensureDosenAccount(ctx context.Context, tx pgx.Tx, username, email, passHash, nip, nama string, prodiID int, gelarDepan, gelarBelakang string, assignedProgram *string) (int, int, error) {
+	userID, err := ensureUserWithRole(ctx, tx, username, email, passHash, "dosen", nil, assignedProgram)
 	if err != nil {
 		return 0, 0, err
 	}

@@ -20,6 +20,8 @@ func RegisterRoutes(adminGroup *gin.RouterGroup, authGroup *gin.RouterGroup, h *
 		authGroup.POST("/tempat-program", h.Create)
 		authGroup.GET("/tempat-program", h.List)
 		authGroup.GET("/tempat-program/:id", h.GetByID)
+		authGroup.GET("/lokasi", h.List)
+		authGroup.GET("/lokasi/:id", h.GetByID)
 		authGroup.GET("/tempat-program/:id/pembimbing-lapangan", h.ListPembimbing)
 		authGroup.POST("/tempat-program/:id/pembimbing-lapangan", h.CreatePembimbing)
 	}

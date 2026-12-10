@@ -9,7 +9,6 @@ import "github.com/gin-gonic/gin"
 func RegisterRoutes(adminGroup *gin.RouterGroup, authGroup *gin.RouterGroup, h *Handler) {
 	if adminGroup != nil {
 		adminGroup.PUT("/pendaftaran/:id/penempatan", h.AdminPenempatan)
-		adminGroup.PUT("/pendaftaran/:id/dosen-penguji", h.SetDosenPenguji)
 	}
 
 	if authGroup != nil {
@@ -22,5 +21,12 @@ func RegisterRoutes(adminGroup *gin.RouterGroup, authGroup *gin.RouterGroup, h *
 			pendaftaranGroup.PUT("/:id/penempatan-magang", h.PenempatanMagang)
 			pendaftaranGroup.PUT("/:id/dosen-pembimbing", h.SetDosenPembimbing)
 		}
+	}
+}
+
+// RegisterAdminOrPegawaiRoutes mendaftarkan rute penetapan dosen penguji yang dapat diakses admin dan pegawai/PIC.
+func RegisterAdminOrPegawaiRoutes(rg *gin.RouterGroup, h *Handler) {
+	if rg != nil {
+		rg.PUT("/pendaftaran/:id/dosen-penguji", h.SetDosenPenguji)
 	}
 }

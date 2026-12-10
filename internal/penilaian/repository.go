@@ -400,14 +400,12 @@ func (r *repository) GetMahasiswaDanPengujiInfo(ctx context.Context, db database
 	query := `
 		SELECT 
 			m.nim, 
-			u.nama, 
+			m.nama, 
 			pp.id_dosen_penguji, 
-			ud.nama
+			d.nama
 		FROM peserta_program pp
 		JOIN mahasiswa m ON pp.id_mahasiswa = m.id
-		JOIN users u ON m.id_user = u.id
 		LEFT JOIN dosen d ON pp.id_dosen_penguji = d.id
-		LEFT JOIN users ud ON d.id_user = ud.id
 		WHERE pp.id = $1
 	`
 	err = db.QueryRow(ctx, query, idPeserta).Scan(&nim, &namaMhs, &idDosen, &namaDosen)

@@ -38,5 +38,7 @@ func RegisterRoutes(adminGroup *gin.RouterGroup, authGroup *gin.RouterGroup, h *
 
 		authGroup.GET("/program-studi", h.ListProdi)
 		authGroup.GET("/program-studi/:id", h.GetProdiByID)
+		authGroup.GET("/prodi", h.ListProdi)
+		authGroup.GET("/prodi/:id", h.GetProdiByID)
 	}
 }
